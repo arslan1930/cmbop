@@ -60,12 +60,12 @@ use App\Services\OrderPaymentService;
 use App\Services\Orders\ContentRevisionService;
 use App\Services\Orders\ManagedFulfilmentService;
 use App\Services\Orders\OrderClawbackService;
+use App\Services\Orders\OrderItemSettlementService;
 use App\Services\Orders\OrderPackService;
 use App\Services\Orders\OrderRefundService;
 use App\Services\Partners\PartnerAlertService;
 use App\Services\Partners\PartnerChannel;
 use App\Services\Partners\PartnerCorrectionService;
-use App\Services\Partners\PartnerSettlement;
 use App\Services\PaypalCheckoutService;
 use App\Services\PaypalPaymentNotifier;
 use App\Services\PlatformFeeService;
@@ -118,17 +118,21 @@ class CatalogController extends Controller
     }
 
     /**
-     * Advertiser-facing catalog list price (publisher base + hidden tiered portal fee).
+     * Advertiser-facing catalog list price (publisher base + hidden tiered
+     * portal fee + optional per-site extra commission).
      *
      * Used for other people's listings (bulk rail, etc.). Own listings are not
      * orderable and show the entered publisher price instead.
      */
-    private function advertiserCatalogListPrice(float|int|string $unbufferedEur, ?string $listingCurrency = null): float
-    {
+    private function advertiserCatalogListPrice(
+        float|int|string $unbufferedEur,
+        ?string $listingCurrency = null,
+        float $extraPercent = 0,
+    ): float {
         $buyerEuros = app(ListingMoney::class)
             ->buyerFacingEuros((float) $unbufferedEur, $listingCurrency);
 
-        return app(PlatformFeeService::class)->advertiserBase($buyerEuros);
+        return app(PlatformFeeService::class)->advertiserPrice($buyerEuros, $extraPercent);
     }
 
     /**
@@ -856,7 +860,11 @@ class CatalogController extends Controller
                     : 'bulk';
                 $dealSite->bulk_pack_tiers_label = BulkDiscount::labelForSite($dealSite);
                 $dealSite->original_price = $dealSite->price;
-                $dealSite->price = $this->advertiserCatalogListPrice($dealSite->price, $dealSite->listingCurrency());
+                $dealSite->price = $this->advertiserCatalogListPrice(
+                    $dealSite->price,
+                    $dealSite->listingCurrency(),
+                    $dealSite->extraCommissionPercent()
+                );
             } catch (\Throwable $e) {
                 report($e);
             }
@@ -7455,50 +7463,16 @@ class CatalogController extends Controller
                 'completed_at' => now(),
             ]));
 
-            $publisherRoleId = Wallet::publisherRoleId();
-            $advertiserRoleId = Wallet::advertiserRoleId();
-
-            $advertiserWallet = $advertiserRoleId
-                ? Wallet::lockOrCreateForRole((int) $order->user_id, (int) $advertiserRoleId)
-                : null;
-
+            $settlement = app(OrderItemSettlementService::class);
             $transferPublishers = [];
             $totalTransferred = 0;
             $rateable = [];
             $mailPayloads = [];
 
             foreach ($order->items as $orderItem) {
-                // Get the site to find the publisher
-                $site = Site::find($orderItem->site_id);
-                $alreadyPaid = $orderItem->isPayoutComplete();
-
-                // Mark the line completed even when the site/publisher row is gone —
-                // otherwise the advertiser UI can keep offering Approve after a
-                // partial success, and publisher task lists stay out of sync.
-                // Never write columns that do not exist (Hostinger schema drift).
-                $itemCompletion = $schema->filterExistingColumns('order_items', [
-                    'completed_at' => $orderItem->completed_at ?? now(),
-                    'publisher_status' => 'completed',
-                ]);
-                if ($itemCompletion !== []) {
-                    $orderItem->forceFill($itemCompletion)->save();
-                }
-
-                if ($alreadyPaid) {
-                    continue;
-                }
-
-                if ($site) {
-                    try {
-                        Site::refreshCompletedOrdersCount((int) $site->id);
-                    } catch (\Throwable $e) {
-                        // Counter is cosmetic; never abort Approve / wallet payout.
-                        Log::warning('Approve skipped completed_orders_count refresh', [
-                            'order_id' => $order->id,
-                            'site_id' => $site->id,
-                            'error' => $e->getMessage(),
-                        ]);
-                    }
+                $result = $settlement->settleItem($orderItem, $order, false);
+                $site = $result['site'];
+                if ($site && $result['skipped'] !== 'already_paid') {
                     $rateable[] = [
                         'order_item_id' => $orderItem->id,
                         'site_id' => $site->id,
@@ -7506,106 +7480,26 @@ class CatalogController extends Controller
                         'domain' => $site->domain,
                     ];
                 }
-
-                if ($site && $site->publisher_id) {
-                    $publisher = User::find($site->publisher_id);
-
-                    // Managed by SLB: settled off-platform — never credit the catalog publisher wallet.
-                    if ($orderItem->isManagedBySlb()) {
-                        Log::info('Skipping publisher wallet credit for Managed by SLB approval', [
-                            'order_id' => $order->id,
-                            'order_item_id' => $orderItem->id,
-                        ]);
-
-                        continue;
-                    }
-
-                    if ($publisher && class_exists(PartnerSettlement::class)
-                        && app(PartnerSettlement::class)->settleOnApproval($orderItem)) {
-                        continue;
-                    }
-
-                    if ($publisher && $publisherRoleId) {
-                        $credit = $orderItem->cappedPublisherCredit();
-                        $publisherWallet = Wallet::lockOrCreateForRole(
-                            $publisher->id,
-                            $publisherRoleId,
-                            $credit['currency']
-                        );
-                        $amount = $credit['amount'];
-                        $advertiserPaid = $credit['advertiser_eur'];
-                        if ($credit['capped']) {
-                            Log::warning('Capping publisher payout to advertiser-paid amount', [
-                                'order_id' => $order->id,
-                                'order_item_id' => $orderItem->id,
-                                'advertiser_paid' => $advertiserPaid,
-                                'uncapped_payout' => $credit['uncapped'],
-                                'publisher_currency' => $credit['currency'],
-                            ]);
-                        }
-                        $platformFee = $credit['platform_fee_eur'];
-                        $publisherWallet->credit($amount);
-
-                        try {
-                            app(WalletLedgerService::class)->recordTransferIn(
-                                $publisherWallet,
-                                $amount,
-                                $orderItem,
-                                'ORDER-ITEM-'.$orderItem->id,
-                                'Publisher earnings for order #'.($order->order_number ?? $order->id),
-                                [
-                                    'order_id' => $order->id,
-                                    'platform_fee' => $platformFee,
-                                    'advertiser_paid' => (float) $orderItem->price,
-                                ]
-                            );
-                        } catch (\Throwable $ledgerError) {
-                            // Balance credit already applied; do not fail Approve for ledger drift.
-                            Log::error('Approve ledger write failed after publisher credit', [
-                                'order_id' => $order->id,
-                                'order_item_id' => $orderItem->id,
-                                'error' => $ledgerError->getMessage(),
-                            ]);
-                        }
-
-                        $totalTransferred += $amount;
-
-                        $transferPublishers[] = [
-                            'publisher_id' => $publisher->id,
-                            'publisher_name' => $publisher->name,
-                            'amount' => $amount,
-                            'platform_fee' => $platformFee,
-                        ];
-
-                        $mailPayloads[] = [$order, $orderItem, $site, $publisher];
-
-                        Log::info('Payment transferred to publisher wallet for approval', [
-                            'order_id' => $order->id,
-                            'order_item_id' => $orderItem->id,
-                            'publisher_id' => $publisher->id,
-                            'advertiser_paid' => (float) $orderItem->price,
-                            'publisher_payout' => $amount,
-                            'platform_fee' => $platformFee,
-                            'wallet_balance' => $publisherWallet->balance,
-                        ]);
-                    }
+                if ($result['credited'] && $result['publisher']) {
+                    $totalTransferred += $result['amount'];
+                    $transferPublishers[] = [
+                        'publisher_id' => $result['publisher']->id,
+                        'publisher_name' => $result['publisher']->name,
+                        'amount' => $result['amount'],
+                    ];
+                }
+                if ($result['mail']) {
+                    $mailPayloads[] = $result['mail'];
                 }
             }
 
-            // Wallet: consume the reserved line. Card / manual: consume leftover
-            // checkout bonus so a later reject cannot mint it as cash.
-            if ($advertiserWallet) {
-                app(OrderRefundService::class)->consumeReservedForSettledOrder($order, $advertiserWallet);
-
-                Log::info('Reserved funds released from advertiser wallet', [
-                    'user_id' => auth()->id(),
-                    'order_id' => $order->id,
-                    'order_total' => $order->total_amount,
-                    'payment_method' => $order->payment_method,
-                    'remaining_reserved_balance' => $advertiserWallet->reserved_balance,
-                    'bonus_reserved' => $advertiserWallet->bonus_reserved,
-                ]);
-            }
+            $settlement->consumeReservedForOrder($order);
+            Log::info('Reserved funds released from advertiser wallet', [
+                'user_id' => auth()->id(),
+                'order_id' => $order->id,
+                'order_total' => $order->total_amount,
+                'payment_method' => $order->payment_method,
+            ]);
 
             DB::commit();
 

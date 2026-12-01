@@ -15,6 +15,7 @@ use App\Services\Billing\AdminInvoiceLinks;
 use App\Services\Billing\InvoiceRepairQueue;
 use App\Services\ContentUpload\ContentUploadService;
 use App\Services\Orders\AdminOrderStatusOverride;
+use App\Services\Orders\AdminPublisherFulfilmentService;
 use App\Services\Orders\OrderClawbackService;
 use App\Services\Orders\OrderPackService;
 use App\Services\Partners\PartnerSandbox;
@@ -377,6 +378,7 @@ class OrderController extends Controller
         $canOpenDispute = $disputableItems->isNotEmpty();
 
         $override = app(AdminOrderStatusOverride::class);
+        $publisherFulfilment = app(AdminPublisherFulfilmentService::class);
 
         return view('admin.orders.show', [
             'order' => $order,
@@ -388,6 +390,7 @@ class OrderController extends Controller
             'canOpenDispute' => $canOpenDispute,
             'statusTargets' => $override->availableFor($order),
             'canOverrideStatus' => $override->isOverridable($order),
+            'publisherFulfilment' => $publisherFulfilment,
         ]);
     }
 
@@ -453,6 +456,60 @@ class OrderController extends Controller
         }
 
         return back()->with('success', 'Order '.$order->order_number.' moved to '.$data['status'].'.');
+    }
+
+    /**
+     * Submit a live URL on the publisher's behalf (same path as publisher Tasks).
+     */
+    public function submitLiveUrl(Request $request, OrderItem $orderItem, AdminPublisherFulfilmentService $fulfilment)
+    {
+        $data = $request->validate([
+            'live_url' => ['required', 'url', 'max:2048'],
+            'reason' => ['required', 'string', 'min:5', 'max:500'],
+        ]);
+
+        try {
+            $result = $fulfilment->submitLiveUrl(
+                $orderItem,
+                $request->user(),
+                $data['live_url'],
+                $data['reason']
+            );
+        } catch (ValidationException $e) {
+            return back()->with('error', collect($e->errors())->flatten()->first())->withInput();
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->with('error', UserFacingError::message($e, 'We could not submit that live URL. Please try again.'));
+        }
+
+        if (! $result['success']) {
+            return back()->with('error', $result['message'])->withInput();
+        }
+
+        return back()->with('success', $result['message']);
+    }
+
+    /**
+     * Complete a normal publisher placement and credit earnings (same path as Approve).
+     */
+    public function forceComplete(Request $request, OrderItem $orderItem, AdminPublisherFulfilmentService $fulfilment)
+    {
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'min:5', 'max:500'],
+        ]);
+
+        try {
+            $result = $fulfilment->forceComplete($orderItem, $request->user(), $data['reason']);
+        } catch (ValidationException $e) {
+            return back()->with('error', collect($e->errors())->flatten()->first())->withInput();
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->with('error', UserFacingError::message($e, 'We could not complete that placement. Please try again.'));
+        }
+
+        return back()->with('success', $result['message']);
     }
 
     /**

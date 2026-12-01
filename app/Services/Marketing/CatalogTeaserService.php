@@ -3,9 +3,11 @@
 namespace App\Services\Marketing;
 
 use App\Models\Site;
+use App\Services\Catalog\CatalogAdvertiserPriceFilter;
 use App\Services\Catalog\CatalogCountryInventory;
 use App\Services\PlatformFeeService;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class CatalogTeaserService
@@ -214,7 +216,17 @@ class CatalogTeaserService
                 return null;
             }
 
-            $advertiser = $this->fees->advertiserBase((float) $min);
+            try {
+                $sql = app(CatalogAdvertiserPriceFilter::class)->advertiserFacingSql();
+                $advertiserMin = $query->min(DB::raw($sql));
+                if ($advertiserMin !== null && (float) $advertiserMin > 0) {
+                    return round((float) $advertiserMin, 2);
+                }
+            } catch (\Throwable) {
+                // Fall back to the cheapest publisher price plus the standard fee.
+            }
+
+            $advertiser = $this->fees->advertiserPrice((float) $min);
 
             return $advertiser > 0 ? $advertiser : null;
         } catch (\Throwable) {
@@ -299,7 +311,7 @@ class CatalogTeaserService
             'da' => $site->da,
             'dr' => $site->dr,
             'traffic' => $site->traffic,
-            'price' => $this->fees->advertiserBase((float) $site->price),
+            'price' => $this->fees->advertiserPrice((float) $site->price, $site->extraCommissionPercent()),
             'categories' => array_slice($categories, 0, 2),
             'more_cats' => max(0, count($categories) - 2),
             'link_type' => $site->link_type ?: 'DoFollow',

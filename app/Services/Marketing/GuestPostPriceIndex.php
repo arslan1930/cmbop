@@ -158,7 +158,10 @@ class GuestPostPriceIndex
                             continue;
                         }
 
-                        $advertiser = $this->fees->advertiserBase($publisher);
+                        $advertiser = $this->fees->advertiserPrice(
+                            $publisher,
+                            $site->extraCommissionPercent()
+                        );
                         $pricesByCountry[$code][] = $advertiser;
                         $europePrices[] = $advertiser;
                     }
@@ -167,7 +170,7 @@ class GuestPostPriceIndex
 
         if (Site::hasSitesColumn('countries')) {
             try {
-                $tally(['id', 'country', 'countries', 'price']);
+                $tally($this->priceIndexColumns(['id', 'country', 'countries', 'price']));
 
                 return;
             } catch (Throwable $e) {
@@ -181,7 +184,20 @@ class GuestPostPriceIndex
             }
         }
 
-        $tally(['id', 'country', 'price']);
+        $tally($this->priceIndexColumns(['id', 'country', 'price']));
+    }
+
+    /**
+     * @param  list<string>  $columns
+     * @return list<string>
+     */
+    private function priceIndexColumns(array $columns): array
+    {
+        if (Site::hasSitesColumn('extra_commission_percent')) {
+            $columns[] = 'extra_commission_percent';
+        }
+
+        return $columns;
     }
 
     /**

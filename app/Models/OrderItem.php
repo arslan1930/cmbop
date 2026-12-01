@@ -1011,6 +1011,25 @@ class OrderItem extends Model
      * Publisher already received earnings for this line (approve or auto-approve).
      * Used so a later Approve cannot credit the same placement twice.
      */
+    public function hasOpenDispute(): bool
+    {
+        if (! OrderItemDispute::tableAvailable()) {
+            return false;
+        }
+
+        try {
+            if ($this->relationLoaded('disputes')) {
+                return $this->disputes->contains(
+                    fn (OrderItemDispute $dispute) => $dispute->isOpen()
+                );
+            }
+
+            return $this->disputes()->where('status', OrderItemDispute::STATUS_OPEN)->exists();
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
     public function isPayoutComplete(): bool
     {
         if ((bool) $this->auto_approve_triggered) {

@@ -4831,6 +4831,7 @@ class SiteController extends Controller
             'country' => 'sometimes|nullable|string|size:2|in:'.implode(',', $allowedCountries),
             'language' => 'sometimes|nullable|string|size:2|in:'.implode(',', $allowedLanguages),
             'price' => 'sometimes|required|numeric|min:0|max:999999.99',
+            'extra_commission_percent' => 'sometimes|nullable|numeric|min:0|max:999.99',
             'description' => 'sometimes|nullable|string|max:20000',
             'category' => 'sometimes|nullable|string|max:255',
             'publication_time' => 'sometimes|nullable|string|max:20|'.PublicationDuration::rule(),
@@ -5079,6 +5080,14 @@ class SiteController extends Controller
         }
         if ($request->has('example_url') && $this->isBlankStringInput($request->input('example_url'))) {
             $data['example_url'] = null;
+        }
+        if ($request->exists('extra_commission_percent') && Site::hasSitesColumn('extra_commission_percent')) {
+            $raw = $request->input('extra_commission_percent');
+            if ($raw === null || $raw === '' || (is_numeric($raw) && (float) $raw <= 0)) {
+                $data['extra_commission_percent'] = null;
+            } else {
+                $data['extra_commission_percent'] = round((float) $raw, 2);
+            }
         }
         if ($request->has('description')) {
             $postedDescription = $request->input('description');

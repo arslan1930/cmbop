@@ -1943,6 +1943,10 @@ Route::middleware(['auth', 'verified', RedirectMarketingFromAdmin::class, RoleMi
             ->name('packs.cancel-rest');
         Route::get('/orders/{id}', [AdminOrderController::class, 'show'])->name('orders.show');
         Route::post('/orders/{id}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
+        Route::post('/orders/items/{orderItem}/live-url', [AdminOrderController::class, 'submitLiveUrl'])
+            ->name('orders.items.live-url');
+        Route::post('/orders/items/{orderItem}/force-complete', [AdminOrderController::class, 'forceComplete'])
+            ->name('orders.items.force-complete');
         Route::post('/orders/{id}/disputes', [AdminOrderDisputeController::class, 'open'])->name('orders.disputes.open');
         Route::post('/order-disputes/{id}/uphold', [AdminOrderDisputeController::class, 'uphold'])->name('orders.disputes.uphold');
         Route::post('/order-disputes/{id}/dismiss', [AdminOrderDisputeController::class, 'dismiss'])->name('orders.disputes.dismiss');

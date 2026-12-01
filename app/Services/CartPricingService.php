@@ -92,10 +92,16 @@ class CartPricingService
         }
         $listingAdditional = $this->resolveListingSensitiveAdditional($site, $sensitiveType);
         $additional = $listing->toEuros($listingAdditional, $listingCurrency, $withBuffer);
+        $extraPercent = $site->extraCommissionPercent();
+        $extraAmount = $this->fees->extraAmountForBase($advertiserListingEuros, $extraPercent);
         if ($site->usesPartnerRetailPrice() && ! $isLinkInsertion) {
             $publisherPrice = $site->publisherBasePrice();
-            $base = round((float) $site->slb_price_publish_eur, 2);
-            $advertiserListingEuros = $base;
+            $base = $this->fees->applyExtraToListPrice(
+                round((float) $site->slb_price_publish_eur, 2),
+                $advertiserListingEuros,
+                $extraPercent
+            );
+            $advertiserListingEuros = round((float) $site->slb_price_publish_eur, 2);
             if ($sensitiveType && $site->slb_price_sensitive_extra_eur !== null && (float) $site->slb_price_sensitive_extra_eur > 0) {
                 $additional = round((float) $site->slb_price_sensitive_extra_eur, 2);
             }
@@ -105,6 +111,13 @@ class CartPricingService
             $feePercent = $this->fees->feePercentForBase($advertiserListingEuros);
             $feeAmount = $this->fees->feeAmountForBase($advertiserListingEuros);
             $base = $this->fees->advertiserBase($advertiserListingEuros);
+            if ($extraAmount > 0) {
+                $base = round($base + $extraAmount, 2);
+                $feeAmount = round($feeAmount + $extraAmount, 2);
+                $feePercent = $advertiserListingEuros > 0
+                    ? round(($feeAmount / $advertiserListingEuros) * 100, 2)
+                    : $feePercent;
+            }
         }
 
         // Canonicalize type to the key stored on the site (e.g. CBD not cbd).

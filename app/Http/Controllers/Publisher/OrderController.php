@@ -5,7 +5,6 @@
 namespace App\Http\Controllers\Publisher;
 
 use App\Http\Controllers\Controller;
-use App\Mail\LiveUrlSubmitted;
 use App\Mail\OrderAccepted;
 use App\Mail\OrderRejected;
 use App\Models\ContentSubmission;
@@ -19,11 +18,11 @@ use App\Services\Advertiser\AdvertiserOrderWebhookBridge;
 use App\Services\CheckoutSchemaService;
 use App\Services\ContentUpload\ArticlePreviewHtml;
 use App\Services\InAppNotificationService;
-use App\Services\LiveUrlHealthChecker;
 use App\Services\Marketplace\WritingFeeService;
 use App\Services\Orders\ContentRevisionService;
 use App\Services\Orders\OrderPackService;
 use App\Services\Orders\OrderRefundService;
+use App\Services\Orders\PublisherLiveUrlSubmissionService;
 use App\Services\Orders\ReviewHandoffService;
 use App\Services\Partners\PartnerApiSerializer;
 use App\Services\Partners\PartnerChannel;
@@ -1066,261 +1065,25 @@ class OrderController extends Controller
             'social_post_urls.x' => 'nullable|url',
         ]);
 
-        app(CheckoutSchemaService::class)->ensureCheckoutTables();
+        $orderItem = OrderItem::with('order')->findOrFail($id);
 
-        $suppressor = app(OrderLifecycleMailSuppressor::class);
-        $suppressedOrderId = null;
+        $site = Site::where('id', $orderItem->site_id)->where('publisher_id', auth()->id())->first();
 
-        try {
-            $orderItem = OrderItem::with('order')->findOrFail($id);
-
-            // Verify this order belongs to a site owned by the publisher
-            $userId = auth()->id();
-            $site = Site::where('id', $orderItem->site_id)->where('publisher_id', $userId)->first();
-
-            if (! $site) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Unauthorized: This order does not belong to your site',
-                ], 403);
-            }
-
-            if ($orderItem->isContentRevisionRequested()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Wait for the advertiser to send the revised article before submitting a live URL.',
-                ], 422);
-            }
-
-            $social = app(SocialPostUrlValidator::class)->normalize(
-                $orderItem->enabledSocialChannels(),
-                $request->input('social_post_urls')
-            );
-
-            $health = app(LiveUrlHealthChecker::class)->check((string) $request->live_url);
-
-            DB::beginTransaction();
-
-            // Dedicated LiveUrlSubmitted mail covers the advertiser.
-            $suppressedOrderId = (int) $orderItem->order_id;
-            $suppressor->suppress($suppressedOrderId, ['advertiser']);
-
-            $orderItem = OrderItem::query()->whereKey($orderItem->id)->lockForUpdate()->firstOrFail();
-            $order = Order::query()->whereKey($orderItem->order_id)->lockForUpdate()->firstOrFail();
-
-            if ($order->payment_status !== 'paid') {
-                DB::rollBack();
-                if ($suppressedOrderId) {
-                    $suppressor->forget($suppressedOrderId);
-                    $suppressedOrderId = null;
-                }
-
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Order payment is not confirmed yet',
-                ], 400);
-            }
-
-            if ($order->status === 'cancelled' || $order->payment_status === 'refunded') {
-                DB::rollBack();
-                if ($suppressedOrderId) {
-                    $suppressor->forget($suppressedOrderId);
-                    $suppressedOrderId = null;
-                }
-
-                return response()->json([
-                    'success' => false,
-                    'message' => 'This order is no longer open for a live URL update.',
-                ], 422);
-            }
-
-            if ($orderItem->isPayoutComplete()) {
-                DB::rollBack();
-                if ($suppressedOrderId) {
-                    $suppressor->forget($suppressedOrderId);
-                    $suppressedOrderId = null;
-                }
-
-                return response()->json([
-                    'success' => false,
-                    'message' => 'This placement has already been paid. The live URL cannot be replaced from here.',
-                ], 422);
-            }
-
-            // Re-check after the slow health probe — a revision may have opened mid-flight.
-            if ($orderItem->isContentRevisionRequested()) {
-                DB::rollBack();
-                if ($suppressedOrderId) {
-                    $suppressor->forget($suppressedOrderId);
-                    $suppressedOrderId = null;
-                }
-
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Wait for the advertiser to send the revised article before submitting a live URL.',
-                ], 422);
-            }
-
-            // processing = first submit; review = sibling line still publishing
-            // while the order is already waiting on the advertiser.
-            if (! in_array($order->status, ['processing', 'review'], true)) {
-                DB::rollBack();
-                if ($suppressedOrderId) {
-                    $suppressor->forget($suppressedOrderId);
-                    $suppressedOrderId = null;
-                }
-
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Accept the order before submitting a live URL.',
-                ], 422);
-            }
-
-            $heldForSiblingRevision = OrderItem::orderHasOpenContentRevision(
-                (int) $order->id,
-                (int) $orderItem->id
-            );
-
-            // Update live_url and live_url_submitted_at
-            if (Schema::hasColumn('order_items', 'live_url')) {
-                $payload = [
-                    'live_url' => $request->live_url,
-                    'live_url_submitted_at' => now(),
-                    'modification_requested' => 'no',
-                    'auto_approve_triggered' => false,
-                ];
-                if (Schema::hasColumn('order_items', 'auto_approve_reminder_sent_at')) {
-                    $payload['auto_approve_reminder_sent_at'] = null;
-                }
-                if (Schema::hasColumn('order_items', 'live_url_check_ok')) {
-                    $payload['live_url_check_ok'] = $health['ok'];
-                    $payload['live_url_http_status'] = $health['status'];
-                    $payload['live_url_checked_at'] = $health['checked_at'];
-                }
-                if (Schema::hasColumn('order_items', 'social_post_urls')) {
-                    $payload['social_post_urls'] = $social['urls'] === [] ? null : $social['urls'];
-                }
-                $orderItem->update($payload);
-            } else {
-                Log::warning('live_url column does not exist in order_items table');
-            }
-
-            // Promote to review unless another line still needs a revised article.
-            if (! $heldForSiblingRevision && $order->status === 'processing') {
-                $order->update(['status' => 'review']);
-                // If siblings already had live URLs (e.g. saved during a content-revision
-                // hold), restart their review clocks now that review actually starts.
-                $siblingHadLiveUrl = OrderItem::query()
-                    ->where('order_id', $order->id)
-                    ->where('id', '!=', $orderItem->id)
-                    ->whereNotNull('live_url')
-                    ->where('live_url', '!=', '')
-                    ->exists();
-                if ($siblingHadLiveUrl) {
-                    OrderItem::restartAutoApproveClocksForOrder((int) $order->id);
-                }
-            }
-
-            DB::commit();
-
-            // Get the advertiser (user who placed the order)
-            $advertiser = User::find($order->user_id);
-
-            // Only notify "ready for review" when the order actually entered review.
-            if (! $heldForSiblingRevision) {
-                if ($advertiser && $advertiser->email) {
-                    try {
-                        Mail::to($advertiser->email)->send(new LiveUrlSubmitted($order, $orderItem, $site, $request->live_url));
-                        Log::info('Live URL submitted email sent to advertiser', [
-                            'order_id' => $order->id,
-                            'advertiser_email' => $advertiser->email,
-                            'order_number' => $order->order_number,
-                            'live_url' => $request->live_url,
-                        ]);
-                    } catch (\Exception $e) {
-                        Log::error('Failed to send live URL submitted email: '.$e->getMessage());
-                    }
-                }
-
-                try {
-                    app(InAppNotificationService::class)->notifyLiveUrlSubmitted($order, $orderItem, $site, $request->live_url);
-                } catch (\Throwable $e) {
-                    Log::error('Live URL saved but advertiser notification failed: '.$e->getMessage(), [
-                        'order_id' => $order->id,
-                        'order_item_id' => $orderItem->id,
-                    ]);
-                }
-            }
-
-            try {
-                $packService = app(OrderPackService::class);
-                if ($packService->available() && $order->order_pack_id) {
-                    $pack = $packService->findForOrder($order);
-                    if ($pack) {
-                        $packService->notifyProgress($pack, $order, 'published');
-                    }
-                }
-            } catch (\Throwable $e) {
-                Log::warning('Pack progress notification failed: '.$e->getMessage(), [
-                    'order_id' => $order->id,
-                    'order_pack_id' => $order->order_pack_id,
-                ]);
-            }
-
-            $this->emitAdvertiserOrderWebhook($orderItem->fresh(), 'order.published');
-
-            Log::info('Live URL submitted by publisher', [
-                'order_item_id' => $orderItem->id,
-                'order_id' => $orderItem->order_id,
-                'site_id' => $site->id,
-                'publisher_id' => $userId,
-                'live_url' => $request->live_url,
-                'social_post_urls' => $social['urls'],
-                'held_in_processing_for_sibling_revision' => $heldForSiblingRevision,
-            ]);
-
-            // Message copy must never turn a successful save into a 500.
-            try {
-                $windowHours = OrderItem::autoApproveHours();
-            } catch (\Throwable) {
-                $windowHours = 72;
-            }
-            $windowDays = max(1, (int) ceil($windowHours / 24));
-            $message = $heldForSiblingRevision
-                ? 'Live URL saved. This order stays in progress until the advertiser sends the revised article for the other placement.'
-                : "Live URL submitted successfully! The advertiser will now review your submission. The order will be auto-approved in about {$windowDays} day(s) ({$windowHours} hours) if not reviewed.";
-            if (! $health['ok']) {
-                $message .= ' Note: '.$health['message'];
-            }
-            foreach ($social['warnings'] as $warning) {
-                $message .= ' Note: '.$warning;
-            }
-
-            return response()->json([
-                'success' => true,
-                'message' => $message,
-                'live_url_check' => [
-                    'ok' => $health['ok'],
-                    'status' => $health['status'],
-                    'message' => $health['message'],
-                ],
-                'social_post_urls' => $social['urls'],
-                'social_warnings' => $social['warnings'],
-            ]);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            Log::error('Error submitting live URL: '.$e->getMessage());
-
+        if (! $site) {
             return response()->json([
                 'success' => false,
-                'message' => UserFacingError::message($e, 'Failed to submit live URL. Please try again.'),
-            ], 500);
-        } finally {
-            if ($suppressedOrderId) {
-                $suppressor->forget($suppressedOrderId);
-            }
+                'message' => 'Unauthorized: This order does not belong to your site',
+            ], 403);
         }
+
+        $result = app(PublisherLiveUrlSubmissionService::class)->submit(
+            $orderItem,
+            (string) $request->live_url,
+            $site,
+            $request->input('social_post_urls')
+        );
+
+        return response()->json($result['body'], $result['status']);
     }
 
     /**

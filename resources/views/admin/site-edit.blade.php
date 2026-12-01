@@ -453,7 +453,9 @@
                             <label class="form-label fw-semibold" for="price">Price (€)</label>
                             <input type="number" id="price" name="price" class="form-control" min="0" step="0.01"
                                    value="{{ old_text('price', $site->price) }}">
+                            <div class="form-text">Publisher listed price. They earn this amount.</div>
                         </div>
+                        @include('admin.sites.partials.extra-commission-field', ['site' => $site])
                         <div class="col-md-4">
                             <label class="form-label fw-semibold" for="country">Country</label>
                             <select id="country" name="country" class="form-select">

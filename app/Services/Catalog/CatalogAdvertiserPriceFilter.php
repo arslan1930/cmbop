@@ -27,8 +27,19 @@ class CatalogAdvertiserPriceFilter
         $listing ??= $this->listing;
         $eurSql = $listing->buyerFacingEurSql('price');
         $markup = $this->fees->advertiserBaseSqlExpression($eurSql);
+        $extraSql = Site::hasSitesColumn('extra_commission_percent')
+            ? $this->fees->extraAmountSqlExpression($eurSql, 'extra_commission_percent')
+            : null;
+        if ($extraSql !== null) {
+            $markup = 'ROUND(('.$markup.') + ('.$extraSql.'), 2)';
+        }
         if (Site::hasSitesColumn('slb_price_publish_eur')) {
-            return '(CASE WHEN slb_price_publish_eur IS NOT NULL AND slb_price_publish_eur > 0 THEN slb_price_publish_eur ELSE '.$markup.' END)';
+            $slb = 'slb_price_publish_eur';
+            if ($extraSql !== null) {
+                $slb = 'ROUND(slb_price_publish_eur + ('.$extraSql.'), 2)';
+            }
+
+            return '(CASE WHEN slb_price_publish_eur IS NOT NULL AND slb_price_publish_eur > 0 THEN '.$slb.' ELSE '.$markup.' END)';
         }
 
         return $markup;
@@ -180,6 +191,7 @@ class CatalogAdvertiserPriceFilter
             'slb_price_publish_eur',
             'slb_price_sensitive_extra_eur',
             'partner_catalog_item_id',
+            'extra_commission_percent',
         ] as $column) {
             if (Schema::hasColumn('sites', $column)) {
                 $columns[] = $column;
@@ -199,8 +211,9 @@ class CatalogAdvertiserPriceFilter
             $listing = $this->listing;
             $buyer = $buyerCurrency ?? $listing->buyerCurrency();
 
-            return $this->fees->advertiserBase(
-                $listing->buyerFacingEuros((float) $site->price, $site->listingCurrency(), $buyer)
+            return $this->fees->advertiserPrice(
+                $listing->buyerFacingEuros((float) $site->price, $site->listingCurrency(), $buyer),
+                $site->extraCommissionPercent()
             );
         }
     }

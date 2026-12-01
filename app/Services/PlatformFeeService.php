@@ -85,6 +85,51 @@ class PlatformFeeService
         return round($base + $this->feeAmountForBase($base), 2);
     }
 
+    /**
+     * Extra commission is a percentage of the publisher listed EUR (the same
+     * base the standard tiered fee uses), added on top of the standard
+     * advertiser list price. It does not compound with the platform fee.
+     *
+     * Example: publisher €50, standard 15% (€7.50), extra 50% (€25.00)
+     * → advertiser €82.50. Publisher still earns €50.
+     */
+    public function extraAmountForBase(float $base, float $percent): float
+    {
+        $base = round(max(0, $base), 2);
+        $percent = max(0, $percent);
+        if ($percent <= 0) {
+            return 0.0;
+        }
+
+        return round($base * ($percent / 100), 2);
+    }
+
+    public function advertiserPrice(float $base, float $extraPercent = 0): float
+    {
+        return round(
+            $this->advertiserBase($base) + $this->extraAmountForBase($base, $extraPercent),
+            2
+        );
+    }
+
+    public function applyExtraToListPrice(float $listPrice, float $base, float $extraPercent = 0): float
+    {
+        return round(round($listPrice, 2) + $this->extraAmountForBase($base, $extraPercent), 2);
+    }
+
+    public function extraAmountSqlExpression(string $column, string $percentColumn = 'extra_commission_percent'): string
+    {
+        return "ROUND({$column} * CASE WHEN {$percentColumn} IS NULL OR {$percentColumn} <= 0 THEN 0 ELSE {$percentColumn} END / 100, 2)";
+    }
+
+    /**
+     * @return list<array{min: float, max: ?float, percent: float}>
+     */
+    public function feeTiers(): array
+    {
+        return $this->tiers;
+    }
+
     public function markupMultiplierForBase(float $base): float
     {
         return 1 + ($this->feePercentForBase($base) / 100);

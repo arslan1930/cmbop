@@ -53,4 +53,22 @@ class PlatformFeeServiceTest extends TestCase
         $this->assertStringContainsString('WHEN price >= 300 AND price <= 999.99 THEN ROUND(price + ROUND(price * 12 / 100, 2), 2)', $sql);
         $this->assertStringContainsString('WHEN price >= 1000 THEN ROUND(price + ROUND(price * 10 / 100, 2), 2)', $sql);
     }
+
+    public function test_extra_commission_is_percent_of_publisher_base_added_after_standard_fee(): void
+    {
+        // €50 → 15% standard (€7.50) + 50% extra (€25) → advertiser €82.50
+        $this->assertSame(7.5, $this->fees->extraAmountForBase(50, 15));
+        $this->assertSame(25.0, $this->fees->extraAmountForBase(50, 50));
+        $this->assertSame(82.5, $this->fees->advertiserPrice(50, 50));
+        $this->assertSame(57.5, $this->fees->advertiserPrice(50, 0));
+        $this->assertSame(57.5, $this->fees->advertiserPrice(50));
+        $this->assertSame(0.0, $this->fees->extraAmountForBase(50, 0));
+        $this->assertSame(0.0, $this->fees->extraAmountForBase(50, -10));
+    }
+
+    public function test_extra_applies_to_an_existing_list_price(): void
+    {
+        $this->assertSame(82.5, $this->fees->applyExtraToListPrice(57.5, 50, 50));
+        $this->assertSame(57.5, $this->fees->applyExtraToListPrice(57.5, 50, 0));
+    }
 }
