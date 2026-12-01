@@ -196,4 +196,46 @@ class CatalogAdvertiserPriceFilterTest extends TestCase
         $this->assertContains($sale->id, $constrainIds);
         $this->assertNotContains($plain->id, $constrainIds);
     }
+
+    public function test_sql_includes_extra_commission_on_publisher_base(): void
+    {
+        $this->actingAs($this->advertiser);
+        $plain = $this->site(50, 'Plain Fifty');
+        $marked = $this->site(50, 'Marked Fifty', [
+            'extra_commission_percent' => 50,
+            'domain' => 'marked-fifty.example',
+            'site_url' => 'https://marked-fifty.example',
+        ]);
+
+        $filter = app(CatalogAdvertiserPriceFilter::class);
+        $fees = app(PlatformFeeService::class);
+        $sql = $filter->advertiserFacingSql();
+        $rows = Site::query()
+            ->select('id', 'price')
+            ->selectRaw($sql.' as adv_sql')
+            ->whereIn('id', [$plain->id, $marked->id])
+            ->get()
+            ->keyBy('id');
+
+        $this->assertEqualsWithDelta(57.5, (float) $rows[$plain->id]->adv_sql, 0.001);
+        $this->assertEqualsWithDelta(82.5, (float) $rows[$marked->id]->adv_sql, 0.001);
+        $this->assertEqualsWithDelta(
+            $fees->advertiserPrice(50, 50),
+            (float) $rows[$marked->id]->adv_sql,
+            0.001
+        );
+        $this->assertEqualsWithDelta(
+            $filter->phpBuyerPay($marked->fresh(), 'EUR'),
+            (float) $rows[$marked->id]->adv_sql,
+            0.001
+        );
+
+        $ids = Site::query()
+            ->tap(fn ($q) => $filter->constrain($q, 80, 90))
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+        $this->assertContains($marked->id, $ids);
+        $this->assertNotContains($plain->id, $ids);
+    }
 }

@@ -8,7 +8,6 @@ use App\Models\User;
 use App\Models\UserBlacklist;
 use App\Models\UserFavorite;
 use App\Services\Catalog\SiteUrlVisibility;
-use App\Services\PlatformFeeService;
 use App\Support\UserFacingError;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -184,9 +183,12 @@ class SavedSitesController extends Controller
     {
         $owned = $site->isOwnedBy(auth()->user());
         $site->is_owned_by_me = $owned;
-        $site->display_price = $owned
-            ? $site->publisherBasePrice()
-            : app(PlatformFeeService::class)->advertiserBase((float) $site->price);
+        if ($owned) {
+            $site->display_price = $site->publisherBasePrice();
+        } else {
+            $prices = $site->catalogPricesForViewer(auth()->user());
+            $site->display_price = $prices['sale'] ?? $prices['list'];
+        }
 
         return $site;
     }

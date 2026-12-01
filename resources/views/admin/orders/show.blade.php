@@ -298,6 +298,68 @@
                                         @endif
                                     </div>
                                 </div>
+                                @if(! $line->isManagedBySlb() && isset($publisherFulfilment))
+                                    @php
+                                        $canAdminLiveUrl = $publisherFulfilment->canSubmitLiveUrl($order, $line);
+                                        $canAdminForceComplete = $publisherFulfilment->canForceComplete($order, $line);
+                                    @endphp
+                                    @if($canAdminLiveUrl || $canAdminForceComplete)
+                                        <div class="border rounded-3 p-3 mt-3 mb-2" style="background:#e6f5f5;">
+                                            <div class="fw-semibold mb-1" style="color:#1a585e;">Handle for publisher</div>
+                                            <p class="small text-muted mb-3">
+                                                These controls act as the catalog publisher on this placement.
+                                                They do not change Managed-by-SLB orders.
+                                            </p>
+                                            @if($canAdminLiveUrl)
+                                                <form method="POST"
+                                                      action="{{ route('admin.orders.items.live-url', $line) }}"
+                                                      class="admin-publisher-live-url mb-3">
+                                                    @csrf
+                                                    <div class="row g-2 align-items-end">
+                                                        <div class="col-md-6">
+                                                            <label class="form-label" for="admin_live_url_{{ $line->id }}">Submit live URL for publisher</label>
+                                                            <input type="url" class="form-control" required
+                                                                   id="admin_live_url_{{ $line->id }}"
+                                                                   name="live_url"
+                                                                   value="{{ old('live_url', $line->live_url) }}"
+                                                                   placeholder="https://example.com/published-post">
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <label class="form-label" for="admin_live_url_reason_{{ $line->id }}">Reason</label>
+                                                            <input type="text" class="form-control" required minlength="5" maxlength="500"
+                                                                   id="admin_live_url_reason_{{ $line->id }}"
+                                                                   name="reason"
+                                                                   placeholder="e.g. Publisher emailed the URL">
+                                                        </div>
+                                                        <div class="col-md-2">
+                                                            <button type="submit" class="btn btn-primary w-100">Submit URL</button>
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                            @endif
+                                            @if($canAdminForceComplete)
+                                                <form method="POST"
+                                                      action="{{ route('admin.orders.items.force-complete', $line) }}"
+                                                      class="admin-publisher-force-complete">
+                                                    @csrf
+                                                    <div class="row g-2 align-items-end">
+                                                        <div class="col-md-10">
+                                                            <label class="form-label" for="admin_force_reason_{{ $line->id }}">Force complete (credit publisher)</label>
+                                                            <input type="text" class="form-control" required minlength="5" maxlength="500"
+                                                                   id="admin_force_reason_{{ $line->id }}"
+                                                                   name="reason"
+                                                                   placeholder="e.g. Work is live; publisher cannot log in">
+                                                        </div>
+                                                        <div class="col-md-2">
+                                                            <button type="submit" class="btn btn-outline-danger w-100">Complete</button>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-text">Credits the publisher wallet through the same path as advertiser approval. Will not double-pay.</div>
+                                                </form>
+                                            @endif
+                                        </div>
+                                    @endif
+                                @endif
                                 <div class="mb-2"><span class="text-muted small">Modification requested</span>
                                     <div>{{ $line->modification_requested ?: 'no' }}</div>
                                 </div>
@@ -730,6 +792,45 @@
             if (!result.isConfirmed) return;
             form.dataset.confirmed = '1';
             form.submit();
+        });
+    });
+
+    document.querySelectorAll('form.admin-publisher-live-url').forEach((form) => {
+        form.addEventListener('submit', function (e) {
+            if (this.dataset.confirmed === '1') return;
+            e.preventDefault();
+            const url = this.querySelector('[name="live_url"]')?.value || 'this URL';
+            Swal.fire({
+                title: 'Submit live URL for the publisher?',
+                text: 'The advertiser is notified and the 72-hour review window starts, as if the publisher submitted ' + url + '.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Submit URL',
+                cancelButtonText: 'Cancel',
+            }).then((result) => {
+                if (!result.isConfirmed) return;
+                form.dataset.confirmed = '1';
+                form.submit();
+            });
+        });
+    });
+
+    document.querySelectorAll('form.admin-publisher-force-complete').forEach((form) => {
+        form.addEventListener('submit', function (e) {
+            if (this.dataset.confirmed === '1') return;
+            e.preventDefault();
+            Swal.fire({
+                title: 'Force complete and credit the publisher?',
+                text: 'This pays the publisher through the same path as advertiser approval. It cannot be undone from here.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Credit publisher',
+                cancelButtonText: 'Cancel',
+            }).then((result) => {
+                if (!result.isConfirmed) return;
+                form.dataset.confirmed = '1';
+                form.submit();
+            });
         });
     });
 

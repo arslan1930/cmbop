@@ -10,12 +10,8 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Site;
 use App\Models\User;
-use App\Models\Wallet;
-use App\Services\CheckoutSchemaService;
 use App\Services\InAppNotificationService;
-use App\Services\Orders\OrderRefundService;
-use App\Services\Partners\PartnerSettlement;
-use App\Services\Wallet\WalletLedgerService;
+use App\Services\Orders\OrderItemSettlementService;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -242,130 +238,19 @@ class AutoApproveOrders extends Command
                     continue;
                 }
 
-                $partnerSettled = class_exists(PartnerSettlement::class)
-                    && app(PartnerSettlement::class)->settleOnApproval($lockedItem);
-
-                $itemUpdate = [
-                    'auto_approve_triggered' => true,
-                    'auto_approve_at' => Carbon::now(),
-                ];
-                if (Schema::hasColumn('order_items', 'completed_at') && ! $lockedItem->completed_at) {
-                    $itemUpdate['completed_at'] = Carbon::now();
-                }
-                if (Schema::hasColumn('order_items', 'publisher_status')) {
-                    $itemUpdate['publisher_status'] = 'completed';
-                }
-                $lockedItem->update($itemUpdate);
-
-                $schema = app(CheckoutSchemaService::class);
-                $schema->ensureCheckoutTables();
-
-                $itemCompletion = $schema->filterExistingColumns('order_items', [
-                    'completed_at' => $lockedItem->completed_at ?? Carbon::now(),
-                    'publisher_status' => 'completed',
-                ]);
-                if ($itemCompletion !== []) {
-                    $lockedItem->forceFill($itemCompletion)->save();
+                $settlement = app(OrderItemSettlementService::class);
+                $result = $settlement->settleItem($lockedItem, $order, true);
+                if ($result['mail']) {
+                    $mailPayload = $result['mail'];
+                    $transferAmount = $result['amount'];
+                    $transferPublisherId = $result['publisher']?->id;
+                    $this->info("✓ Payment of €{$result['amount']} transferred to publisher #{$result['publisher']->id}");
+                } elseif ($result['skipped'] === 'managed_by_slb') {
+                    $this->info('Auto-approve skipped publisher credit for Managed by SLB item');
                 }
 
-                $publisherRoleId = Wallet::publisherRoleId();
-                $site = Site::find($lockedItem->site_id);
-
-                if ($site) {
-                    Site::refreshCompletedOrdersCount((int) $site->id);
-                }
-
-                if ($lockedItem->isManagedBySlb()) {
-                    // Managed by SLB is completed by staff, never auto-paid to the catalog publisher.
-                    Log::info('Auto-approve skipped publisher credit for Managed by SLB item', [
-                        'order_id' => $order->id,
-                        'order_item_id' => $lockedItem->id,
-                    ]);
-                } elseif ($site && $site->publisher_id && $publisherRoleId && ! $partnerSettled) {
-                    $publisher = User::find($site->publisher_id);
-
-                    if ($publisher) {
-                        $credit = $lockedItem->cappedPublisherCredit();
-                        $publisherWallet = Wallet::lockOrCreateForRole(
-                            $publisher->id,
-                            $publisherRoleId,
-                            $credit['currency']
-                        );
-                        $amount = $credit['amount'];
-                        $advertiserPaid = $credit['advertiser_eur'];
-                        if ($credit['capped']) {
-                            Log::warning('Auto-approve: capping publisher payout to advertiser-paid amount', [
-                                'order_id' => $order->id,
-                                'order_item_id' => $lockedItem->id,
-                                'advertiser_paid' => $advertiserPaid,
-                                'uncapped_payout' => $credit['uncapped'],
-                                'publisher_currency' => $credit['currency'],
-                            ]);
-                        }
-                        $platformFee = $credit['platform_fee_eur'];
-                        $publisherWallet->credit($amount);
-
-                        try {
-                            app(WalletLedgerService::class)->recordTransferIn(
-                                $publisherWallet,
-                                $amount,
-                                $lockedItem,
-                                'ORDER-ITEM-'.$lockedItem->id,
-                                'Publisher earnings (auto-approve) for order #'.($order->order_number ?? $order->id),
-                                [
-                                    'order_id' => $order->id,
-                                    'platform_fee' => $platformFee,
-                                    'advertiser_paid' => (float) $lockedItem->price,
-                                    'auto_approved' => true,
-                                ]
-                            );
-                        } catch (\Throwable $ledgerError) {
-                            Log::error('Auto-approve ledger write failed after publisher credit', [
-                                'order_id' => $order->id,
-                                'order_item_id' => $lockedItem->id,
-                                'error' => $ledgerError->getMessage(),
-                            ]);
-                        }
-
-                        $transferPublisherId = $publisher->id;
-                        $transferAmount = $amount;
-                        $mailPayload = [$order, $lockedItem, $site, $publisher];
-
-                        $this->info("✓ Payment of €{$amount} transferred to publisher #{$publisher->id} (platform fee €{$platformFee})");
-                        Log::info('Auto-approve publisher payout', [
-                            'order_id' => $order->id,
-                            'order_item_id' => $orderItem->id,
-                            'publisher_id' => $publisher->id,
-                            'advertiser_paid' => (float) $orderItem->price,
-                            'publisher_payout' => $amount,
-                            'platform_fee' => $platformFee,
-                        ]);
-                    }
-                }
-
-                $siblings = OrderItem::query()
-                    ->where('order_id', $order->id)
-                    ->lockForUpdate()
-                    ->get();
-                $allComplete = $siblings->every(fn (OrderItem $item) => $this->itemIsCompleted($item));
-
-                if ($allComplete) {
-                    $order->update($schema->filterExistingColumns('orders', [
-                        'status' => 'completed',
-                        'completed_at' => Carbon::now(),
-                    ]));
-
-                    $advertiserRoleId = Wallet::advertiserRoleId();
-                    $advertiserWallet = $advertiserRoleId
-                        ? Wallet::lockForUserRole($order->user_id, $advertiserRoleId)
-                        : null;
-
-                    if ($advertiserWallet) {
-                        // Wallet: consume the reserved line. Card / bonus: consume
-                        // leftover promo so it is not trapped after settlement.
-                        app(OrderRefundService::class)->consumeReservedForSettledOrder($order, $advertiserWallet);
-                        $this->info('✓ Reserved funds released from advertiser wallet');
-                    }
+                if ($settlement->completeOrderWhenAllItemsSettled($order)) {
+                    $this->info('✓ Reserved funds released from advertiser wallet');
                 }
 
                 DB::commit();
@@ -403,19 +288,5 @@ class AutoApproveOrders extends Command
         }
 
         return $approvedCount;
-    }
-
-    private function itemIsCompleted(OrderItem $item): bool
-    {
-        if ($item->auto_approve_triggered) {
-            return true;
-        }
-
-        if (Schema::hasColumn('order_items', 'completed_at') && $item->completed_at) {
-            return true;
-        }
-
-        return Schema::hasColumn('order_items', 'publisher_status')
-            && $item->publisher_status === 'completed';
     }
 }

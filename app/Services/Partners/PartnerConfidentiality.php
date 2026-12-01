@@ -18,6 +18,8 @@ class PartnerConfidentiality
         'commission',
         'commission_eur',
         'commission_eur_minor',
+        'extra_commission_percent',
+        'extra_commission',
         'margin',
         'markup',
         'platform_fee',

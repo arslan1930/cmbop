@@ -69,6 +69,22 @@ class CartPricingServiceTest extends TestCase
         $this->assertSame(1000.0, $result['publisher_price']);
     }
 
+    public function test_extra_commission_raises_advertiser_price_not_publisher_payout(): void
+    {
+        $site = $this->siteWithoutPromotions(50);
+        $site->forceFill(['extra_commission_percent' => 50]);
+        $this->assertSame(50.0, $site->extraCommissionPercent());
+
+        $result = $this->pricing->priceForAdvertiser($site);
+
+        // €50 + 15% standard (€7.50) + 50% extra (€25) = €82.50
+        $this->assertSame(82.5, $result['base']);
+        $this->assertSame(82.5, $result['total']);
+        $this->assertSame(50.0, $result['publisher_price']);
+        $this->assertSame(32.5, $result['platform_fee_amount']);
+        $this->assertSame(82.5, $result['advertiser_eur_amount']);
+    }
+
     public function test_sensitive_add_on_comes_from_site_config_not_client(): void
     {
         $site = $this->siteWithoutPromotions(100, ['casino' => 25]);

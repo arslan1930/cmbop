@@ -31,6 +31,8 @@ class Site extends Model
     use Concerns\NormalizesCountry;
     use ToleratesUnparseableDates;
 
+    protected $table = 'sites';
+
     protected static function booted(): void
     {
         static::saving(static function (Site $site): void {
@@ -135,6 +137,7 @@ class Site extends Model
         'slb_price_publish_eur',
         'slb_price_writing_eur',
         'slb_price_sensitive_extra_eur',
+        'extra_commission_percent',
         'partner_rate_version',
         'accepts_link_insertions',
         'listing_link_insertion_price',
@@ -212,6 +215,7 @@ class Site extends Model
         'slb_price_publish_eur' => 'decimal:2',
         'slb_price_writing_eur' => 'decimal:2',
         'slb_price_sensitive_extra_eur' => 'decimal:2',
+        'extra_commission_percent' => 'decimal:2',
         'partner_rate_version' => 'integer',
         'accepts_link_insertions' => 'boolean',
         'listing_link_insertion_price' => 'decimal:2',
@@ -230,6 +234,7 @@ class Site extends Model
         'slb_price_publish_eur',
         'slb_price_writing_eur',
         'slb_price_sensitive_extra_eur',
+        'extra_commission_percent',
     ];
 
     /**
@@ -2913,6 +2918,26 @@ class Site extends Model
         $stored = $this->getAttribute('slb_price_publish_eur');
 
         return $stored !== null && $stored !== '' && (float) $stored > 0;
+    }
+
+    /**
+     * Admin-only extra commission on top of the standard advertiser list price.
+     * Blank or 0 means the usual tiered fee only. Never shown to publishers.
+     */
+    public function extraCommissionPercent(): float
+    {
+        $attributes = $this->getAttributes();
+        $hasStored = array_key_exists('extra_commission_percent', $attributes);
+        if (! $hasStored && ! self::hasSitesColumn('extra_commission_percent')) {
+            return 0.0;
+        }
+        $stored = $this->getAttribute('extra_commission_percent');
+        if ($stored === null || $stored === '') {
+            return 0.0;
+        }
+        $percent = round((float) $stored, 2);
+
+        return $percent > 0 ? $percent : 0.0;
     }
 
     public function partnerCatalogItem()
