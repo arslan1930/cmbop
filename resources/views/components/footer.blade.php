@@ -194,7 +194,7 @@
                 @include('partials.trustpilot-trust', ['compact' => true])
                 {{-- FranceSaaS directory badge: keep as raw HTML so &amp; is not Blade-escaped. --}}
                 <span class="slb-footer-francesaas d-inline-flex align-items-center">
-                    <a href="https://francesaas.fr/saas/seolinkbuildings?utm_source=site-editeur&amp;utm_medium=referral&utm_campaign=badges-partenaires&utm_content=svg" target="_blank" rel="noopener" title="Profil du SaaS SEOLinkBuildings sur FranceSaaS.fr"><img src="https://francesaas.fr/badge-francesaas.svg" alt="Badge FranceSaaS" width="200" height="44" style="height:auto;"></a>
+                    <a href="https://francesaas.fr/saas/seolinkbuildings?utm_source=site-editeur&amp;utm_medium=referral&amp;utm_campaign=badges-partenaires&amp;utm_content=svg" target="_blank" rel="noopener" title="Profil du SaaS SEOLinkBuildings sur FranceSaaS.fr"><img src="https://francesaas.fr/badge-francesaas.svg" alt="Badge FranceSaaS" width="200" height="44" style="height:auto;"></a>
                 </span>
             </div>
             @include('partials.payment-trust', ['compact' => true])

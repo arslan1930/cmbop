@@ -6,7 +6,7 @@ use Tests\TestCase;
 
 class FranceSaasFooterBadgeTest extends TestCase
 {
-    private const HREF = 'https://francesaas.fr/saas/seolinkbuildings?utm_source=site-editeur&amp;utm_medium=referral&utm_campaign=badges-partenaires&utm_content=svg';
+    private const HREF = 'https://francesaas.fr/saas/seolinkbuildings?utm_source=site-editeur&amp;utm_medium=referral&amp;utm_campaign=badges-partenaires&amp;utm_content=svg';
 
     private const IMG_SRC = 'https://francesaas.fr/badge-francesaas.svg';
 
@@ -24,6 +24,8 @@ class FranceSaasFooterBadgeTest extends TestCase
             'francesaas.fr/saas/seolinkbuildings?utm_source=site-editeur&amp;amp;',
             $html
         );
+        $this->assertStringNotContainsString('&utm_campaign=badges-partenaires', $html);
+        $this->assertStringNotContainsString('&utm_content=svg', $html);
         $this->assertDoesNotMatchRegularExpression(
             '/francesaas\.fr[^>]*(nofollow|ugc|sponsored)/',
             $html
