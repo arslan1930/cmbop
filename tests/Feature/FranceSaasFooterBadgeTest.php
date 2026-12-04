@@ -47,4 +47,26 @@ class FranceSaasFooterBadgeTest extends TestCase
         $this->assertNotSame('', $csp);
         $this->assertMatchesRegularExpression('/img-src[^;]*https:\/\/francesaas\.fr/', $csp);
     }
+
+    public function test_footer_css_sizes_the_badge_to_compact_payment_logo_height(): void
+    {
+        $footer = (string) file_get_contents(resource_path('views/components/footer.blade.php'));
+
+        $this->assertStringContainsString(
+            '<a href="https://francesaas.fr/saas/seolinkbuildings?utm_source=site-editeur&amp;utm_medium=referral&amp;utm_campaign=badges-partenaires&amp;utm_content=svg" target="_blank" rel="noopener" title="Profil du SaaS SEOLinkBuildings sur FranceSaaS.fr"><img src="https://francesaas.fr/badge-francesaas.svg" alt="Badge FranceSaaS" width="200" height="44" style="height:auto;"></a>',
+            $footer
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.slb-footer-francesaas img\s*\{[^}]*max-height:\s*32px/s',
+            $footer
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.slb-footer-francesaas img\s*\{[^}]*width:\s*auto/s',
+            $footer
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/\.slb-footer-francesaas[^\{]*\{[^}]*(display:\s*none|visibility:\s*hidden|opacity:\s*0)/s',
+            $footer
+        );
+    }
 }
