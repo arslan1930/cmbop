@@ -192,24 +192,56 @@
                     &copy; {{ date('Y') }} SEOLinkBuildings. {{ __('messages.all_rights_reserved') }}
                 </p>
                 @include('partials.trustpilot-trust', ['compact' => true])
+            </div>
+            <div class="slb-footer-trust-row">
                 {{-- FranceSaaS directory badge: keep as raw HTML so &amp; is not Blade-escaped. --}}
                 <span class="slb-footer-francesaas d-inline-flex align-items-center">
                     <a href="https://francesaas.fr/saas/seolinkbuildings?utm_source=site-editeur&amp;utm_medium=referral&amp;utm_campaign=badges-partenaires&amp;utm_content=svg" target="_blank" rel="noopener" title="Profil du SaaS SEOLinkBuildings sur FranceSaaS.fr"><img src="https://francesaas.fr/badge-francesaas.svg" alt="Badge FranceSaaS" width="200" height="44" style="height:auto;"></a>
                 </span>
+                @include('partials.payment-trust', ['compact' => true])
             </div>
-            @include('partials.payment-trust', ['compact' => true])
         </div>
     </div>
 </footer>
 @once
     <style>
+        /* Compact footer: PayPal is the tallest payment mark (32px). */
+        .slb-footer-trust-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 12px;
+        }
+        footer.slb-footer .slb-footer-trust-row > .payment-trust {
+            display: flex;
+            flex-direction: column;
+            flex-wrap: nowrap;
+            align-items: flex-start;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+        @media (min-width: 992px) {
+            .slb-footer-trust-row {
+                flex-wrap: nowrap;
+            }
+        }
         .slb-footer-francesaas {
             max-width: 100%;
+            line-height: 0;
+            flex: 0 0 auto;
+            align-self: flex-end;
+        }
+        .slb-footer-francesaas a {
+            display: inline-flex;
+            align-items: center;
+            line-height: 0;
         }
         .slb-footer-francesaas img {
             display: block;
-            max-width: min(200px, 100%);
-            height: auto;
+            width: auto;
+            height: 32px !important;
+            max-height: 32px;
+            object-fit: contain;
         }
     </style>
 @endonce
