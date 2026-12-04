@@ -46,6 +46,7 @@ class CountryLanguageSeeder extends Seeder
             'pt' => ['pt'],
             'ro' => ['ro'],
             'rs' => ['en'],
+            'tr' => ['en'],
             'se' => ['sv'],
             'si' => ['sl'],
             'sk' => ['sk'],
@@ -59,6 +60,13 @@ class CountryLanguageSeeder extends Seeder
             'nz' => ['en'],
             'za' => ['en'],
             'sg' => ['en', 'zh'],
+            'in' => ['en'],
+            'my' => ['en'],
+            'ph' => ['en'],
+            'pk' => ['en'],
+            'bd' => ['en'],
+            'ng' => ['en'],
+            'ke' => ['en'],
 
             // Latin America
             'ar' => ['es'],
@@ -95,6 +103,14 @@ class CountryLanguageSeeder extends Seeder
             'kw' => ['ar', 'en'],
             'bh' => ['ar', 'en'],
             'om' => ['ar', 'en'],
+            'eg' => ['ar', 'en'],
+
+            'jp' => ['en'],
+            'kr' => ['en'],
+            'th' => ['en'],
+            'id' => ['en'],
+            'vn' => ['en'],
+            'ma' => ['ar', 'fr'],
         ];
 
         foreach ($mappings as $countryCode => $languageCodes) {

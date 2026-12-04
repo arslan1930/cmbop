@@ -242,7 +242,7 @@ class PublisherSiteStoreTest extends TestCase
 
         $codes = collect($map['en'])->pluck('code')->map(fn ($c) => strtolower((string) $c))->all();
 
-        foreach (['us', 'uk', 'au', 'nz', 'za', 'sg', 'cn', 'tw', 'hk', 'mo', 'ae', 'sa', 'qa', 'kw', 'bh', 'om'] as $code) {
+        foreach (['us', 'uk', 'au', 'nz', 'za', 'sg', 'cn', 'tw', 'hk', 'mo', 'ae', 'sa', 'qa', 'kw', 'bh', 'om', 'in', 'my', 'ph', 'eg', 'jp'] as $code) {
             $this->assertContains($code, $codes, "Expected English map to include {$code}");
         }
     }
