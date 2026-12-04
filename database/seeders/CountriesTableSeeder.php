@@ -98,6 +98,7 @@ class CountriesTableSeeder extends Seeder
             ['code' => 'se', 'name' => 'Sweden', 'region' => 'Europe'],
             ['code' => 'si', 'name' => 'Slovenia', 'region' => 'Europe'],
             ['code' => 'sk', 'name' => 'Slovakia', 'region' => 'Europe'],
+            ['code' => 'tr', 'name' => 'Turkey', 'region' => 'Europe'],
             ['code' => 'ua', 'name' => 'Ukraine', 'region' => 'Europe'],
             ['code' => 'uk', 'name' => 'United Kingdom', 'region' => 'Europe'],
 
@@ -108,6 +109,11 @@ class CountriesTableSeeder extends Seeder
             ['code' => 'nz', 'name' => 'New Zealand', 'region' => 'Oceania'],
             ['code' => 'za', 'name' => 'South Africa', 'region' => 'Africa'],
             ['code' => 'sg', 'name' => 'Singapore', 'region' => 'East Asia'],
+            ['code' => 'in', 'name' => 'India', 'region' => 'South Asia'],
+            ['code' => 'pk', 'name' => 'Pakistan', 'region' => 'South Asia'],
+            ['code' => 'bd', 'name' => 'Bangladesh', 'region' => 'South Asia'],
+            ['code' => 'ng', 'name' => 'Nigeria', 'region' => 'Africa'],
+            ['code' => 'ke', 'name' => 'Kenya', 'region' => 'Africa'],
 
             // Latin America
             ['code' => 'ar', 'name' => 'Argentina', 'region' => 'Latin America'],
@@ -136,6 +142,13 @@ class CountriesTableSeeder extends Seeder
             ['code' => 'tw', 'name' => 'Taiwan', 'region' => 'East Asia'],
             ['code' => 'hk', 'name' => 'Hong Kong', 'region' => 'East Asia'],
             ['code' => 'mo', 'name' => 'Macau', 'region' => 'East Asia'],
+            ['code' => 'jp', 'name' => 'Japan', 'region' => 'East Asia'],
+            ['code' => 'kr', 'name' => 'South Korea', 'region' => 'East Asia'],
+            ['code' => 'my', 'name' => 'Malaysia', 'region' => 'Southeast Asia'],
+            ['code' => 'th', 'name' => 'Thailand', 'region' => 'Southeast Asia'],
+            ['code' => 'id', 'name' => 'Indonesia', 'region' => 'Southeast Asia'],
+            ['code' => 'ph', 'name' => 'Philippines', 'region' => 'Southeast Asia'],
+            ['code' => 'vn', 'name' => 'Vietnam', 'region' => 'Southeast Asia'],
 
             // Gulf region
             ['code' => 'ae', 'name' => 'United Arab Emirates', 'region' => 'Middle East'],
@@ -144,6 +157,8 @@ class CountriesTableSeeder extends Seeder
             ['code' => 'kw', 'name' => 'Kuwait', 'region' => 'Middle East'],
             ['code' => 'bh', 'name' => 'Bahrain', 'region' => 'Middle East'],
             ['code' => 'om', 'name' => 'Oman', 'region' => 'Middle East'],
+            ['code' => 'eg', 'name' => 'Egypt', 'region' => 'Middle East'],
+            ['code' => 'ma', 'name' => 'Morocco', 'region' => 'Africa'],
         ];
     }
 

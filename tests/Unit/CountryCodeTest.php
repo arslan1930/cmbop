@@ -17,6 +17,10 @@ class CountryCodeTest extends TestCase
         $this->assertSame('uk', CountryCode::normalize('GB'));
         $this->assertSame('uk', CountryCode::normalize('United Kingdom'));
         $this->assertSame('us', CountryCode::normalize('USA'));
+        $this->assertSame('tr', CountryCode::normalize('Turkey'));
+        $this->assertSame('in', CountryCode::normalize('India'));
+        $this->assertSame('jp', CountryCode::normalize('Japan'));
+        $this->assertSame('eg', CountryCode::normalize('Egypt'));
         $this->assertNull(CountryCode::normalize('not-a-country'));
         $this->assertNull(CountryCode::normalize(''));
     }

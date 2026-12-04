@@ -223,6 +223,7 @@ if (! function_exists('marketplace_countries')) {
             'se' => 'Sweden',
             'si' => 'Slovenia',
             'sk' => 'Slovakia',
+            'tr' => 'Turkey',
             'ua' => 'Ukraine',
             'uk' => 'United Kingdom',
             // English regions
@@ -232,6 +233,11 @@ if (! function_exists('marketplace_countries')) {
             'nz' => 'New Zealand',
             'za' => 'South Africa',
             'sg' => 'Singapore',
+            'in' => 'India',
+            'pk' => 'Pakistan',
+            'bd' => 'Bangladesh',
+            'ng' => 'Nigeria',
+            'ke' => 'Kenya',
             // Latin America
             'ar' => 'Argentina',
             'bo' => 'Bolivia',
@@ -258,6 +264,13 @@ if (! function_exists('marketplace_countries')) {
             'tw' => 'Taiwan',
             'hk' => 'Hong Kong',
             'mo' => 'Macau',
+            'jp' => 'Japan',
+            'kr' => 'South Korea',
+            'my' => 'Malaysia',
+            'th' => 'Thailand',
+            'id' => 'Indonesia',
+            'ph' => 'Philippines',
+            'vn' => 'Vietnam',
             // Gulf region
             'ae' => 'United Arab Emirates',
             'sa' => 'Saudi Arabia',
@@ -265,6 +278,8 @@ if (! function_exists('marketplace_countries')) {
             'kw' => 'Kuwait',
             'bh' => 'Bahrain',
             'om' => 'Oman',
+            'eg' => 'Egypt',
+            'ma' => 'Morocco',
         ];
     }
 }

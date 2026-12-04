@@ -28,10 +28,17 @@ class CatalogCountryBucketsTest extends TestCase
             $order['nordics']
         );
         $this->assertSame(['us', 'ca', 'au'], $order['big_english']);
-        $this->assertSame(['nz', 'za', 'sg'], $order['other_english']);
+        $this->assertSame(
+            ['nz', 'za', 'sg', 'in', 'my', 'ph', 'pk', 'bd', 'ng', 'ke'],
+            $order['other_english']
+        );
         $this->assertContains('mx', $order['other_language_markets']);
         $this->assertContains('cn', $order['other_language_markets']);
         $this->assertContains('ae', $order['other_language_markets']);
+        $this->assertContains('jp', $order['other_language_markets']);
+        $this->assertContains('eg', $order['other_language_markets']);
+        $this->assertContains('ma', $order['other_language_markets']);
+        $this->assertContains('tr', $order['small_europe']);
     }
 
     public function test_uk_is_only_in_big_europe(): void

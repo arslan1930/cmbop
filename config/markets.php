@@ -1,7 +1,8 @@
 <?php
 
 /**
- * Marketplace targeting: Europe + English-speaking regions + Latin America + Chinese + Gulf (Arabic).
+ * Marketplace targeting: Europe + English-speaking regions + Latin America +
+ * East / Southeast / South Asia + Africa + Gulf (Arabic). Israel is not listed.
  */
 $allowedLanguageCodes = [
     // EU official languages (+ English)
@@ -50,7 +51,7 @@ $allowedLanguageCodes = [
 $europeCountryCodes = [
     'al', 'at', 'ba', 'be', 'bg', 'ch', 'cy', 'cz', 'de', 'dk', 'ee', 'es', 'fi', 'fr',
     'gr', 'hr', 'hu', 'ie', 'is', 'it', 'li', 'lt', 'lu', 'lv', 'md', 'me', 'mk', 'mt', 'nl',
-    'no', 'pl', 'pt', 'ro', 'rs', 'se', 'si', 'sk', 'ua', 'uk',
+    'no', 'pl', 'pt', 'ro', 'rs', 'se', 'si', 'sk', 'tr', 'ua', 'uk',
 ];
 
 $englishRegionCountryCodes = [
@@ -62,6 +63,13 @@ $englishRegionCountryCodes = [
     'nz', // New Zealand
     'za', // South Africa
     'sg', // Singapore (English + Chinese)
+    'in', // India
+    'my', // Malaysia
+    'ph', // Philippines
+    'pk', // Pakistan
+    'bd', // Bangladesh
+    'ng', // Nigeria
+    'ke', // Kenya
 ];
 
 $latinAmericaCountryCodes = [
@@ -95,6 +103,32 @@ $chineseCountryCodes = [
     'sg', // Singapore
 ];
 
+$eastAsiaExtraCountryCodes = [
+    'jp', // Japan
+    'kr', // South Korea
+];
+
+$southeastAsiaCountryCodes = [
+    'my', // Malaysia (also English region)
+    'th', // Thailand
+    'id', // Indonesia
+    'ph', // Philippines (also English region)
+    'vn', // Vietnam
+];
+
+$southAsiaCountryCodes = [
+    'in', // India (also English region)
+    'pk', // Pakistan
+    'bd', // Bangladesh
+];
+
+$africaCountryCodes = [
+    'za', // South Africa (also English region)
+    'ng', // Nigeria
+    'ke', // Kenya
+    'ma', // Morocco
+];
+
 $gulfCountryCodes = [
     'ae', // United Arab Emirates
     'sa', // Saudi Arabia
@@ -102,6 +136,7 @@ $gulfCountryCodes = [
     'kw', // Kuwait
     'bh', // Bahrain
     'om', // Oman
+    'eg', // Egypt
 ];
 
 $allowedCountryCodes = array_values(array_unique(array_merge(
@@ -109,6 +144,10 @@ $allowedCountryCodes = array_values(array_unique(array_merge(
     $englishRegionCountryCodes,
     $latinAmericaCountryCodes,
     $chineseCountryCodes,
+    $eastAsiaExtraCountryCodes,
+    $southeastAsiaCountryCodes,
+    $southAsiaCountryCodes,
+    $africaCountryCodes,
     $gulfCountryCodes
 )));
 
@@ -124,11 +163,13 @@ $nordicsOrder = ['se', 'no', 'dk', 'fi', 'is'];
 $smallEuropeOrder = array_values(array_diff($europeCountryCodes, $bigEuropeOrder, $nordicsOrder));
 sort($smallEuropeOrder);
 $bigEnglishOrder = ['us', 'ca', 'au'];
-$otherEnglishOrder = ['nz', 'za', 'sg'];
+$otherEnglishOrder = ['nz', 'za', 'sg', 'in', 'my', 'ph', 'pk', 'bd', 'ng', 'ke'];
 $otherLanguageOrder = array_values(array_unique(array_merge(
     $latinAmericaCountryCodes,
     $chineseCountryCodes,
-    $gulfCountryCodes
+    $eastAsiaExtraCountryCodes,
+    $gulfCountryCodes,
+    ['th', 'id', 'vn', 'ma']
 )));
 sort($otherLanguageOrder);
 
@@ -187,6 +228,7 @@ $allowedLanguagesByCountry = [
     'se' => ['sv'],
     'si' => ['sl'],
     'sk' => ['sk'],
+    'tr' => ['en'],
     'ua' => ['en'],
     'uk' => ['en', 'cy', 'gd'],
 
@@ -197,6 +239,13 @@ $allowedLanguagesByCountry = [
     'nz' => ['en'],
     'za' => ['en'],
     'sg' => ['en', 'zh'],
+    'in' => ['en'],
+    'my' => ['en'],
+    'ph' => ['en'],
+    'pk' => ['en'],
+    'bd' => ['en'],
+    'ng' => ['en'],
+    'ke' => ['en'],
 
     // Latin America
     'ar' => ['es'],
@@ -233,6 +282,17 @@ $allowedLanguagesByCountry = [
     'kw' => ['ar', 'en'],
     'bh' => ['ar', 'en'],
     'om' => ['ar', 'en'],
+    'eg' => ['ar', 'en'],
+
+    // East / Southeast Asia (existing marketplace languages only)
+    'jp' => ['en'],
+    'kr' => ['en'],
+    'th' => ['en'],
+    'id' => ['en'],
+    'vn' => ['en'],
+
+    // Africa
+    'ma' => ['ar', 'fr'],
 ];
 
 return [
@@ -249,6 +309,8 @@ return [
         'North America',
         'Latin America',
         'East Asia',
+        'Southeast Asia',
+        'South Asia',
         'Oceania',
         'Africa',
         'Middle East',
@@ -258,6 +320,10 @@ return [
     'english_region_country_codes' => $englishRegionCountryCodes,
     'latin_america_country_codes' => $latinAmericaCountryCodes,
     'chinese_country_codes' => $chineseCountryCodes,
+    'east_asia_extra_country_codes' => $eastAsiaExtraCountryCodes,
+    'southeast_asia_country_codes' => $southeastAsiaCountryCodes,
+    'south_asia_country_codes' => $southAsiaCountryCodes,
+    'africa_country_codes' => $africaCountryCodes,
     'gulf_country_codes' => $gulfCountryCodes,
 
     /*
