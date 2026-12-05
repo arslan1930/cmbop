@@ -159,4 +159,5 @@
     @include('components.pricing')
     @include('components.newsletter')
     @include('components.cta')
+    @include('partials.directory-badges')
 @endsection
