@@ -249,8 +249,8 @@ Route::get('/{locale}/register', fn () => Redirect::to('/register', 301))
     ->where('locale', $prefixedLocalePattern)
     ->name('locale.register.redirect');
 
-// Currency guide lives on FAQ. Permanent for crawlers (301).
-Route::redirect('/help/currencies', '/faq#currency', 301)->name('help.currencies');
+// Placeholder currency guide — owner will replace the destination later.
+Route::redirect('/help/currencies', '/faq#currency')->name('help.currencies');
 
 $registerPublicMarketingRoutes = function (string $locale = 'en') {
     $p = function (string $english) use ($locale): string {

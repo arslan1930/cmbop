@@ -184,7 +184,7 @@ class DepositBankPanelTest extends TestCase
     public function test_currency_guide_placeholder_redirects_to_faq_anchor(): void
     {
         $this->get('/help/currencies')->assertRedirect('/faq#currency');
-        $this->assertSame(301, $this->get('/help/currencies')->status());
+        $this->assertSame(302, $this->get('/help/currencies')->status());
     }
 
     public function test_wise_eur_iban_checksum_and_env_overridable_defaults(): void

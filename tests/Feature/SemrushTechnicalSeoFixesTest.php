@@ -8,6 +8,7 @@ use App\Support\RobotsTxt;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SemrushTechnicalSeoFixesTest extends TestCase
@@ -74,7 +75,6 @@ class SemrushTechnicalSeoFixesTest extends TestCase
     public function test_permanent_crawler_redirects_are_301_and_user_state_stays_302(): void
     {
         $permanent = [
-            '/help/currencies' => '/faq#currency',
             '/privacy' => '/privacy-policy',
             '/terms' => '/terms-of-services',
             '/terms-of-service' => '/terms-of-services',
@@ -108,6 +108,70 @@ class SemrushTechnicalSeoFixesTest extends TestCase
         $admin = $this->get('/admin/dashboard');
         $admin->assertRedirect();
         $this->assertSame(302, $admin->status());
+
+        $currencies = $this->get('/help/currencies');
+        $currencies->assertRedirect('/faq#currency');
+        $this->assertSame(302, $currencies->status());
+    }
+
+    public function test_public_layout_loads_bootstrap_before_flash_toast_conversion(): void
+    {
+        $html = $this->withSession(['success' => 'Account updated.'])
+            ->get('/login')
+            ->assertOk()
+            ->assertSee('data-slb-flash-toast="success"', false)
+            ->getContent();
+
+        $this->assertDoesNotMatchRegularExpression(
+            '/bootstrap\.bundle\.min\.js[^>]*\sdefer/',
+            $html
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/sweetalert2\.min\.js[^>]*\sdefer/',
+            $html
+        );
+
+        $bootstrapPos = strpos($html, 'bootstrap.bundle.min.js');
+        $convertPos = strpos($html, "querySelectorAll('[data-slb-flash-toast]')");
+        $this->assertNotFalse($bootstrapPos);
+        $this->assertNotFalse($convertPos);
+        $this->assertLessThan($convertPos, $bootstrapPos);
+
+        foreach (['/register', '/forgot-password'] as $path) {
+            $page = $this->get($path)->assertOk()->getContent();
+            $this->assertDoesNotMatchRegularExpression(
+                '/bootstrap\.bundle\.min\.js[^>]*\sdefer/',
+                $page,
+                $path
+            );
+        }
+    }
+
+    public function test_unversioned_images_are_not_immutable_year_long(): void
+    {
+        $htaccess = (string) file_get_contents(public_path('.htaccess'));
+        $this->assertStringContainsString('max-age=2592000', $htaccess);
+        $this->assertStringContainsString('ASSET_FINGERPRINTED', $htaccess);
+        $this->assertStringContainsString('SetEnvIf Query_String', $htaccess);
+        $this->assertStringContainsString('^/build/', $htaccess);
+
+        $css = $this->get('/css/hero.css')->assertOk();
+        $this->assertStringContainsString('max-age=2592000', (string) $css->headers->get('Cache-Control'));
+        $this->assertStringNotContainsString('immutable', (string) $css->headers->get('Cache-Control'));
+
+        $versioned = $this->get('/css/hero.css?v=9')->assertOk();
+        $this->assertStringContainsString('max-age=31536000', (string) $versioned->headers->get('Cache-Control'));
+        $this->assertStringContainsString('immutable', (string) $versioned->headers->get('Cache-Control'));
+
+        Storage::fake('public');
+        Storage::disk('public')->put('sites/cache-probe.webp', 'fake-webp');
+        $image = $this->get('/media/sites/cache-probe.webp')->assertOk();
+        $this->assertStringContainsString('max-age=2592000', (string) $image->headers->get('Cache-Control'));
+        $this->assertStringNotContainsString('immutable', (string) $image->headers->get('Cache-Control'));
+
+        $fingerprintedImage = $this->get('/media/sites/cache-probe.webp?v=3')->assertOk();
+        $this->assertStringContainsString('max-age=31536000', (string) $fingerprintedImage->headers->get('Cache-Control'));
+        $this->assertStringContainsString('immutable', (string) $fingerprintedImage->headers->get('Cache-Control'));
     }
 
     public function test_hreflang_uses_regional_codes_skips_noindex_and_omits_israel(): void
