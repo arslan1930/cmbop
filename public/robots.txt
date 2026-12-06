@@ -1,5 +1,18 @@
 User-agent: *
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -38,6 +51,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
@@ -50,6 +64,19 @@ Disallow: /assets/vendor/lottie-web/
 
 User-agent: Googlebot
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -88,6 +115,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
@@ -100,6 +128,19 @@ Disallow: /assets/vendor/lottie-web/
 
 User-agent: bingbot
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -138,6 +179,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
@@ -150,6 +192,19 @@ Disallow: /assets/vendor/lottie-web/
 
 User-agent: Slurp
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -188,6 +243,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
@@ -200,6 +256,19 @@ Disallow: /assets/vendor/lottie-web/
 
 User-agent: DuckDuckBot
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -238,6 +307,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
@@ -250,6 +320,19 @@ Disallow: /assets/vendor/lottie-web/
 
 User-agent: GPTBot
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -288,6 +371,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
@@ -300,6 +384,19 @@ Disallow: /assets/vendor/lottie-web/
 
 User-agent: ChatGPT-User
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -338,6 +435,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
@@ -350,6 +448,19 @@ Disallow: /assets/vendor/lottie-web/
 
 User-agent: OAI-SearchBot
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -388,6 +499,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
@@ -400,6 +512,19 @@ Disallow: /assets/vendor/lottie-web/
 
 User-agent: Google-Extended
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -438,6 +563,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
@@ -450,6 +576,19 @@ Disallow: /assets/vendor/lottie-web/
 
 User-agent: ClaudeBot
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -488,6 +627,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
@@ -500,6 +640,19 @@ Disallow: /assets/vendor/lottie-web/
 
 User-agent: Anthropic-AI
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -538,6 +691,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
@@ -550,6 +704,19 @@ Disallow: /assets/vendor/lottie-web/
 
 User-agent: PerplexityBot
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -588,6 +755,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
@@ -600,6 +768,19 @@ Disallow: /assets/vendor/lottie-web/
 
 User-agent: MicrosoftPreview
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -638,6 +819,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
@@ -650,6 +832,19 @@ Disallow: /assets/vendor/lottie-web/
 
 User-agent: Bytespider
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -688,6 +883,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
@@ -700,6 +896,19 @@ Disallow: /assets/vendor/lottie-web/
 
 User-agent: CCBot
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -738,6 +947,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
@@ -750,6 +960,19 @@ Disallow: /assets/vendor/lottie-web/
 
 User-agent: Applebot-Extended
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -788,6 +1011,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
@@ -800,6 +1024,19 @@ Disallow: /assets/vendor/lottie-web/
 
 User-agent: meta-externalagent
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -838,6 +1075,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
@@ -850,6 +1088,19 @@ Disallow: /assets/vendor/lottie-web/
 
 User-agent: LinkedInBot
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -888,6 +1139,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
@@ -900,6 +1152,19 @@ Disallow: /assets/vendor/lottie-web/
 
 User-agent: facebookexternalhit
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -938,6 +1203,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
@@ -950,6 +1216,19 @@ Disallow: /assets/vendor/lottie-web/
 
 User-agent: FacebookBot
 Allow: /
+Allow: /assets/
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/img/
+Allow: /assets/fonts/
+Allow: /assets/brand/
+Allow: /css/
+Allow: /js/
+Allow: /build/
+Allow: /storage/
+Allow: /vendor/
+Allow: /fonts/
+Allow: /media/
 Allow: /marketplace
 Allow: /blog
 Allow: /become-a-publisher
@@ -988,6 +1267,7 @@ Disallow: /admin/
 Disallow: /marketing/
 Disallow: /advertiser/
 Disallow: /publisher/
+Disallow: /api/
 Disallow: /profile
 Disallow: /chat/
 Disallow: /notifications
