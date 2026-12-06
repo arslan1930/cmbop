@@ -89,15 +89,22 @@ class SemrushTechnicalSeoFixesTest extends TestCase
 
         $this->assertSame(301, $this->get('https://www.seolinkbuildings.com/about')->status());
         $this->assertSame(301, $this->get('https://seolinkbuildings.ch/')->status());
+    }
 
-        $this->get('/marketplace?locale=de')->assertRedirect();
-        $this->assertSame(302, $this->get('/marketplace?locale=de')->status());
+    public function test_user_state_and_auth_guard_redirects_stay_temporary(): void
+    {
+        $locale = $this->get('/marketplace?locale=de');
+        $locale->assertRedirect();
+        $this->assertSame(302, $locale->status());
+        $this->assertSame('/de/marktplatz', parse_url((string) $locale->headers->get('Location'), PHP_URL_PATH));
 
-        $this->get('/advertiser/dashboard')->assertRedirect();
-        $this->assertSame(302, $this->get('/advertiser/dashboard')->status());
+        $advertiser = $this->get('/advertiser/dashboard');
+        $advertiser->assertRedirect();
+        $this->assertSame(302, $advertiser->status());
 
-        $this->get('/admin/dashboard')->assertRedirect();
-        $this->assertSame(302, $this->get('/admin/dashboard')->status());
+        $admin = $this->get('/admin/dashboard');
+        $admin->assertRedirect();
+        $this->assertSame(302, $admin->status());
     }
 
     public function test_hreflang_uses_regional_codes_skips_noindex_and_omits_israel(): void
