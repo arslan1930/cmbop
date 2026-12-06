@@ -127,7 +127,7 @@ class SeoGscFixesTest extends TestCase
         $this->assertStringNotContainsString('hreflang="x-default" href="'.url('/guest-posts-sweden').'"', $se);
 
         $nl = $this->get('/nl/gastblog-kopen')->assertOk()->getContent();
-        $this->assertStringContainsString('hreflang="nl" href="'.url('/nl/gastblog-kopen').'"', $nl);
+        $this->assertStringContainsString('hreflang="nl-NL" href="'.url('/nl/gastblog-kopen').'"', $nl);
         $this->assertStringContainsString('hreflang="x-default" href="'.url('/nl/gastblog-kopen').'"', $nl);
         $this->assertStringNotContainsString('hreflang="x-default" href="'.url('/guest-posts-netherlands').'"', $nl);
 

@@ -27,7 +27,7 @@ class SwissMoneyLanderTest extends TestCase
                 ->assertSee($page['meta_title'], false)
                 ->assertSee('rel="canonical" href="'.url('/ch/'.$slug).'"', false)
                 ->assertSee('hreflang="de-CH"', false)
-                ->assertSee('hreflang="de"', false)
+                ->assertSee('hreflang="de-DE"', false)
                 ->assertSee('hreflang="x-default"', false)
                 ->assertSee('lang="de-CH"', false)
                 ->assertSee(url('/register'), false)

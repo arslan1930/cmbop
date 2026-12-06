@@ -80,8 +80,10 @@ class SecurityHeaders
 
         // Long-cache fingerprinted/static CSS & JS served from /css and /js
         $path = $request->path();
-        if (preg_match('#^(css|js|assets)/#', $path) && $response->getStatusCode() === 200) {
-            $response->headers->set('Cache-Control', 'public, max-age=604800, immutable');
+        if (preg_match('#^(css|js|assets|fonts|build|storage|vendor|media)/#', $path)
+            && $response->getStatusCode() === 200
+            && ! str_ends_with($path, 'content-library.js')) {
+            $response->headers->set('Cache-Control', 'public, max-age=31536000, immutable');
         }
 
         return $response;

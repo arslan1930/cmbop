@@ -30,14 +30,22 @@ class PublicI18nLocaleMapTest extends TestCase
     {
         $this->assertSame('en-GB', PublicI18n::hreflang('en'));
         $this->assertSame('en-US', PublicI18n::hreflang('us'));
-        $this->assertSame('es', PublicI18n::hreflang('es'));
-        $this->assertSame('it', PublicI18n::hreflang('it'));
+        $this->assertSame('de-DE', PublicI18n::hreflang('de'));
+        $this->assertSame('fr-FR', PublicI18n::hreflang('fr'));
+        $this->assertSame('nl-NL', PublicI18n::hreflang('nl'));
+        $this->assertSame('es-ES', PublicI18n::hreflang('es'));
+        $this->assertSame('it-IT', PublicI18n::hreflang('it'));
+        $this->assertSame('ro-RO', PublicI18n::hreflang('ro'));
+        $this->assertSame('bg-BG', PublicI18n::hreflang('bg'));
+        $this->assertSame('hu-HU', PublicI18n::hreflang('hu'));
         $this->assertSame('de-AT', PublicI18n::hreflang('at'));
         $this->assertSame('de-CH', PublicI18n::hreflang('ch'));
         $this->assertSame('el-GR', PublicI18n::hreflang('gr'));
         $this->assertSame('sv-SE', PublicI18n::hreflang('se'));
         $this->assertSame('et-EE', PublicI18n::hreflang('ee'));
         $this->assertSame('pl-PL', PublicI18n::hreflang('pl'));
+        $this->assertNotSame('he-IL', PublicI18n::hreflang('il'));
+        $this->assertNotSame('he', PublicI18n::hreflang('he'));
 
         $this->assertSame('en_GB', PublicI18n::ogLocale('en'));
         $this->assertSame('en_US', PublicI18n::ogLocale('us'));

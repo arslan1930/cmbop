@@ -25,9 +25,9 @@ class SpanishMoneyLanderTest extends TestCase
                 ->assertSee($page['h1'], false)
                 ->assertSee($page['meta_title'], false)
                 ->assertSee('rel="canonical" href="'.url('/es/'.$slug).'"', false)
-                ->assertSee('hreflang="es"', false)
+                ->assertSee('hreflang="es-ES"', false)
                 ->assertSee('hreflang="x-default"', false)
-                ->assertSee('lang="es"', false)
+                ->assertSee('lang="es-ES"', false)
                 ->assertSee(url('/register'), false)
                 ->assertSee('/es/mercado', false)
                 ->getContent();
@@ -48,7 +48,7 @@ class SpanishMoneyLanderTest extends TestCase
             $sharedWithItalian = class_exists(ItalianMoneyLanders::class)
                 && ItalianMoneyLanders::isSlug($slug);
             if ($sharedWithItalian) {
-                $this->assertStringContainsString('hreflang="it"', $html, $slug);
+                $this->assertStringContainsString('hreflang="it-IT"', $html, $slug);
             }
         }
     }

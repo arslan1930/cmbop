@@ -25,9 +25,9 @@ class DutchMoneyLanderTest extends TestCase
                 ->assertSee($page['h1'], false)
                 ->assertSee($page['meta_title'], false)
                 ->assertSee('rel="canonical" href="'.url('/nl/'.$slug).'"', false)
-                ->assertSee('hreflang="nl"', false)
+                ->assertSee('hreflang="nl-NL"', false)
                 ->assertSee('hreflang="x-default"', false)
-                ->assertSee('lang="nl"', false)
+                ->assertSee('lang="nl-NL"', false)
                 ->assertSee(url('/register'), false)
                 ->assertSee('/nl/marktplaats', false)
                 ->getContent();
@@ -44,13 +44,13 @@ class DutchMoneyLanderTest extends TestCase
             $sharedWithItalian = class_exists(ItalianMoneyLanders::class)
                 && ItalianMoneyLanders::isSlug($slug);
             if ($sharedWithItalian) {
-                $this->assertStringContainsString('hreflang="it"', $html, $slug);
+                $this->assertStringContainsString('hreflang="it-IT"', $html, $slug);
             }
 
             $sharedWithGerman = class_exists(GermanMoneyLanders::class)
                 && GermanMoneyLanders::isSlug($slug);
             if ($sharedWithGerman) {
-                $this->assertStringContainsString('hreflang="de"', $html, $slug);
+                $this->assertStringContainsString('hreflang="de-DE"', $html, $slug);
             }
         }
     }
@@ -95,7 +95,7 @@ class DutchMoneyLanderTest extends TestCase
         $home = $this->get('/nl')->assertOk()->getContent();
         $this->assertStringContainsString('Linkbuilding-marktplaats Nederland | SEOLinkBuildings', $home);
         $this->assertStringContainsString('/nl/gastblog-kopen', $home);
-        $this->assertStringContainsString('lang="nl"', $home);
+        $this->assertStringContainsString('lang="nl-NL"', $home);
         $this->assertStringNotContainsString('Guest-post and backlink marketplace connecting advertisers', $home);
         $this->assertStringNotContainsString('About SEOLinkBuildings', $home);
 

@@ -4,6 +4,9 @@
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
     Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    <FilesMatch "\.(?:css|js|woff2|woff|png|jpe?g|gif|svg|webp|ico|avif)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
     <FilesMatch "content-library\.js$">
         Header set Cache-Control "private, no-cache, must-revalidate"
     </FilesMatch>

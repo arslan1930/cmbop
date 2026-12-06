@@ -114,7 +114,8 @@
             ?: ((class_exists(\App\Support\PublicI18n::class) && method_exists(\App\Support\PublicI18n::class, 'robotsContent'))
                 ? \App\Support\PublicI18n::robotsContent(request())
                 : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
-        $skipHreflang = trim($__env->yieldContent('skip_hreflang')) === '1';
+        $skipHreflang = trim($__env->yieldContent('skip_hreflang')) === '1'
+            || str_contains($pageRobots, 'noindex');
     @endphp
     @include('components.favicon')
     <title>{{ $pageTitle }}</title>
@@ -156,6 +157,8 @@
     @endif
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://francesaas.fr" crossorigin>
+    <link rel="dns-prefetch" href="https://francesaas.fr">
     <meta property="og:locale" content="{{ (class_exists(\App\Support\PublicI18n::class) && method_exists(\App\Support\PublicI18n::class, 'ogLocale')) ? \App\Support\PublicI18n::ogLocale() : 'en_GB' }}">
     <meta property="og:type" content="{{ $pageType }}">
     <meta property="og:site_name" content="SEOLinkBuildings">
@@ -271,32 +274,15 @@
 </button>
 
 <script src="{{ asset('assets/js/jquery-3.6.0.min.js') }}?v={{ @filemtime(public_path('assets/js/jquery-3.6.0.min.js')) ?: '1' }}"></script>
-<script src="{{ asset('assets/vendor/bootstrap-5.3.0/bootstrap.bundle.min.js') }}?v={{ @filemtime(public_path('assets/vendor/bootstrap-5.3.0/bootstrap.bundle.min.js')) ?: '1' }}"></script>
-<script src="{{ asset('assets/vendor/sweetalert2/sweetalert2.min.js') }}?v={{ @filemtime(public_path('assets/vendor/sweetalert2/sweetalert2.min.js')) ?: '1' }}"></script>
+<script src="{{ asset('assets/vendor/bootstrap-5.3.0/bootstrap.bundle.min.js') }}?v={{ @filemtime(public_path('assets/vendor/bootstrap-5.3.0/bootstrap.bundle.min.js')) ?: '1' }}" defer></script>
+<script src="{{ asset('assets/vendor/sweetalert2/sweetalert2.min.js') }}?v={{ @filemtime(public_path('assets/vendor/sweetalert2/sweetalert2.min.js')) ?: '1' }}" defer></script>
 <script src="{{ asset('js/slb-confirm.js') }}?v={{ @filemtime(public_path('js/slb-confirm.js')) ?: '1' }}"></script>
 @include('partials.slb-icon-draw')
 <script src="{{ asset('js/slb-live-search.js') }}?v={{ @filemtime(public_path('js/slb-live-search.js')) ?: '1' }}"></script>
 @include('partials.money-display')
 @include('partials.app-toast')
 <script src="{{ asset('js/slb-http.js') }}?v={{ @filemtime(public_path('js/slb-http.js')) ?: '1' }}"></script>
-<script>
-$(document).ready(function() {
-    // Show/hide back-to-top button
-    $(window).scroll(function() {
-        if ($(this).scrollTop() > 200) {
-            $('#backToTop').fadeIn();
-        } else {
-            $('#backToTop').fadeOut();
-        }
-    });
-
-    // Smooth scroll to top
-    $('#backToTop').click(function() {
-        $('html, body').animate({scrollTop: 0}, 600);
-        return false;
-    });
-});
-</script>
+<script src="{{ asset('js/slb-back-to-top.js') }}?v={{ @filemtime(public_path('js/slb-back-to-top.js')) ?: '1' }}"></script>
 @if (view()->exists('partials.tawk'))
     @include('partials.tawk')
 @endif

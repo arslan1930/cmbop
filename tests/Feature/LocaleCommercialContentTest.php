@@ -98,7 +98,7 @@ class LocaleCommercialContentTest extends TestCase
         $this->assertStringContainsString('href="/fr/acheter-guest-post"', $html);
         $this->assertStringContainsString('href="/fr/comment-ca-marche"', $html);
         $this->assertStringContainsString('rel="canonical" href="'.url('/fr/acheter-backlinks').'"', $html);
-        $this->assertStringContainsString('hreflang="fr" href="'.url('/fr/acheter-backlinks').'"', $html);
+        $this->assertStringContainsString('hreflang="fr-FR" href="'.url('/fr/acheter-backlinks').'"', $html);
         $this->assertStringContainsString('hreflang="x-default" href="'.url('/fr/acheter-backlinks').'"', $html);
         $this->assertStringNotContainsString('hreflang="en-GB"', $html);
         $this->assertStringNotContainsString('name="robots" content="noindex', $html);

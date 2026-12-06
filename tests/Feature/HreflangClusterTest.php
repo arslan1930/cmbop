@@ -103,6 +103,11 @@ class HreflangClusterTest extends TestCase
 
             $this->assertSame($expected, $cluster, $path);
             $this->assertArrayNotHasKey('en', $cluster, $path.' must not emit generic hreflang=en');
+            $this->assertArrayNotHasKey('de', $cluster, $path.' must not emit generic hreflang=de');
+            $this->assertArrayNotHasKey('fr', $cluster, $path);
+            $this->assertArrayNotHasKey('he', $cluster, $path);
+            $this->assertArrayNotHasKey('he-IL', $cluster, $path);
+            $this->assertArrayNotHasKey('il', $cluster, $path);
             $this->assertArrayNotHasKey('en-US', $cluster, $path);
         }
 
@@ -161,10 +166,8 @@ class HreflangClusterTest extends TestCase
     {
         foreach (['/login', '/register'] as $path) {
             $html = $this->get($path)->assertOk()->getContent();
-            $this->assertSame([
-                'en-GB' => url($path),
-                'x-default' => url($path),
-            ], $this->hreflangCluster($html), $path);
+            $this->assertSame([], $this->hreflangCluster($html), $path.' is noindex and must not join a hreflang cluster');
+            $this->assertStringContainsString('name="robots" content="noindex, nofollow', $html, $path);
         }
     }
 

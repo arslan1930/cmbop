@@ -139,8 +139,8 @@ class SeoAndSecurityHeadersTest extends TestCase
             ->assertSee('"@type":"Organization"', false)
             ->assertSee('"@type":"WebPage"', false)
             ->assertSee('"@graph"', false)
-            ->assertSee('hreflang="en-GB"', false)
-            ->assertSee('hreflang="x-default"', false)
+            ->assertDontSee('hreflang="en-GB"', false)
+            ->assertDontSee('hreflang="x-default"', false)
             ->assertDontSee('hreflang="de"', false);
 
         $this->get('/register')
@@ -209,7 +209,7 @@ class SeoAndSecurityHeadersTest extends TestCase
         $this->assertStringNotContainsString('"inLanguage":[', $html);
 
         $de = $this->get('/de')->assertOk()->getContent();
-        $this->assertStringContainsString('"inLanguage":"de"', $de);
+        $this->assertStringContainsString('"inLanguage":"de-DE"', $de);
         $this->assertStringNotContainsString('"inLanguage":[', $de);
     }
 
