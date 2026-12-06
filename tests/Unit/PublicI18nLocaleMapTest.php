@@ -44,8 +44,12 @@ class PublicI18nLocaleMapTest extends TestCase
         $this->assertSame('sv-SE', PublicI18n::hreflang('se'));
         $this->assertSame('et-EE', PublicI18n::hreflang('ee'));
         $this->assertSame('pl-PL', PublicI18n::hreflang('pl'));
-        $this->assertNotSame('he-IL', PublicI18n::hreflang('il'));
-        $this->assertNotSame('he', PublicI18n::hreflang('he'));
+        $this->assertNotContains('il', PublicI18n::supported());
+        $this->assertNotContains('he', PublicI18n::supported());
+        $this->assertNotContains('he-IL', array_map(
+            static fn (string $locale) => PublicI18n::hreflang($locale),
+            PublicI18n::supported()
+        ));
 
         $this->assertSame('en_GB', PublicI18n::ogLocale('en'));
         $this->assertSame('en_US', PublicI18n::ogLocale('us'));
