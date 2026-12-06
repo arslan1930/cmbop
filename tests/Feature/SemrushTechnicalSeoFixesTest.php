@@ -66,6 +66,9 @@ class SemrushTechnicalSeoFixesTest extends TestCase
         $this->withHeaders($browser)->get('/__ai-crawler-throttle-probe')->assertOk();
         $this->withHeaders($browser)->get('/__ai-crawler-throttle-probe')->assertOk();
         $this->withHeaders($browser)->get('/__ai-crawler-throttle-probe')->assertStatus(429);
+
+        Route::get('/__named-limiter-probe', fn () => 'ok')->middleware('throttle:login');
+        $this->get('/__named-limiter-probe')->assertOk();
     }
 
     public function test_permanent_crawler_redirects_are_301_and_user_state_stays_302(): void
