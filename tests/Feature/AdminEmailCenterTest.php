@@ -432,7 +432,10 @@ class AdminEmailCenterTest extends TestCase
 
     public function test_send_test_every_template_succeeds_without_live_side_effects(): void
     {
-        $this->withoutMiddleware(ThrottleRequests::class);
+        $this->withoutMiddleware([
+            ThrottleRequests::class,
+            \App\Http\Middleware\ThrottleRequests::class,
+        ]);
         $this->seedLiveCustomerRecords();
         $admin = $this->userWithRole('admin');
         $invoicesBefore = Invoice::query()->count();

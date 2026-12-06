@@ -40,7 +40,10 @@ class VerifiedTrafficTest extends TestCase
     {
         parent::setUp();
         $this->seed(RolesTableSeeder::class);
-        $this->withoutMiddleware(ThrottleRequests::class);
+        $this->withoutMiddleware([
+            ThrottleRequests::class,
+            \App\Http\Middleware\ThrottleRequests::class,
+        ]);
 
         $publisherRole = Role::where('name', 'publisher')->firstOrFail();
         $advertiserRole = Role::where('name', 'advertiser')->firstOrFail();
