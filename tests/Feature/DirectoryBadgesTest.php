@@ -16,6 +16,10 @@ class DirectoryBadgesTest extends TestCase
   <img src="https://auraplusplus.com/images/badges/featured-on-light.svg" alt="Featured on Aura++" width="150" height="44" />
 </a>';
 
+    private const TWL_SCRIPT = '<script src="https://theweblink.vercel.app/widget.js" defer></script>';
+
+    private const TWL_DIV = '<div id="twl-widget-verified-badge" data-twl-widget data-twl-listing-id="cmxbvnvt100097w8l2ipu0aec" data-twl-type="verified-badge"></div>';
+
     public function test_homepage_html_contains_the_exact_findstack_and_productwatch_snippets(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
@@ -24,6 +28,11 @@ class DirectoryBadgesTest extends TestCase
         $this->assertStringContainsString(self::PRODUCTWATCH_SNIPPET, $html);
         $this->assertStringContainsString(self::AURA_SNIPPET, $html);
         $this->assertStringContainsString('href="'.self::AURA_HREF.'"', $html);
+        $this->assertStringContainsString(self::TWL_SCRIPT, $html);
+        $this->assertStringContainsString(self::TWL_DIV, $html);
+        $this->assertStringContainsString('id="twl-widget-verified-badge"', $html);
+        $this->assertStringContainsString('data-twl-listing-id="cmxbvnvt100097w8l2ipu0aec"', $html);
+        $this->assertStringContainsString('data-twl-type="verified-badge"', $html);
         $this->assertStringContainsString('class="slb-directory-badges"', $html);
         $this->assertStringContainsString(
             'productId=461bc10a-1844-4e36-9ea7-00d537401124&darkMode=false',
@@ -47,9 +56,13 @@ class DirectoryBadgesTest extends TestCase
         $this->assertStringNotContainsString(self::FINDSTACK_SNIPPET, $html);
         $this->assertStringNotContainsString(self::PRODUCTWATCH_SNIPPET, $html);
         $this->assertStringNotContainsString(self::AURA_SNIPPET, $html);
+        $this->assertStringNotContainsString(self::TWL_SCRIPT, $html);
+        $this->assertStringNotContainsString(self::TWL_DIV, $html);
         $this->assertStringNotContainsString('findstack.com', $html);
         $this->assertStringNotContainsString('productwatch.io', $html);
         $this->assertStringNotContainsString('auraplusplus.com', $html);
+        $this->assertStringNotContainsString('theweblink.vercel.app', $html);
+        $this->assertStringNotContainsString('twl-widget-verified-badge', $html);
         $this->assertStringNotContainsString('slb-directory-badges', $html);
     }
 
@@ -62,6 +75,8 @@ class DirectoryBadgesTest extends TestCase
         $this->assertMatchesRegularExpression('/img-src[^;]*https:\/\/productwatch\.io/', $csp);
         $this->assertMatchesRegularExpression('/img-src[^;]*https:\/\/auraplusplus\.com/', $csp);
         $this->assertMatchesRegularExpression('/img-src[^;]*https:\/\/francesaas\.fr/', $csp);
+        $this->assertMatchesRegularExpression('/script-src[^;]*https:\/\/theweblink\.vercel\.app/', $csp);
+        $this->assertMatchesRegularExpression('/connect-src[^;]*https:\/\/theweblink\.vercel\.app/', $csp);
     }
 
     public function test_directory_badges_css_caps_badge_size_without_changing_the_snippets(): void
@@ -71,6 +86,8 @@ class DirectoryBadgesTest extends TestCase
         $this->assertStringContainsString(self::FINDSTACK_SNIPPET, $partial);
         $this->assertStringContainsString(self::PRODUCTWATCH_SNIPPET, $partial);
         $this->assertStringContainsString(self::AURA_SNIPPET, $partial);
+        $this->assertStringContainsString(self::TWL_SCRIPT, $partial);
+        $this->assertStringContainsString(self::TWL_DIV, $partial);
         $this->assertStringNotContainsString('SaaSFame', $partial);
         $this->assertMatchesRegularExpression(
             '/\.slb-directory-badges img\s*\{[^}]*height:\s*40px/s',
@@ -86,6 +103,14 @@ class DirectoryBadgesTest extends TestCase
         );
         $this->assertDoesNotMatchRegularExpression(
             '/\.slb-directory-badges[^\{]*\{[^}]*(display:\s*none|visibility:\s*hidden|opacity:\s*0)/s',
+            $partial
+        );
+        $this->assertMatchesRegularExpression(
+            '/#twl-widget-verified-badge\s*\{[^}]*min-height:\s*40px/s',
+            $partial
+        );
+        $this->assertMatchesRegularExpression(
+            '/#twl-widget-verified-badge\s*\{[^}]*min-width:\s*140px/s',
             $partial
         );
     }

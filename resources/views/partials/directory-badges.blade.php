@@ -5,6 +5,9 @@
     {!! '<a href="https://auraplusplus.com/projects/seolinkbuildings" target="_blank" rel="noopener" title="View this project on Aura++">
   <img src="https://auraplusplus.com/images/badges/featured-on-light.svg" alt="Featured on Aura++" width="150" height="44" />
 </a>' !!}
+    {!! '<!-- TheWebLink Widget - verified-badge -->
+<script src="https://theweblink.vercel.app/widget.js" defer></script>
+<div id="twl-widget-verified-badge" data-twl-widget data-twl-listing-id="cmxbvnvt100097w8l2ipu0aec" data-twl-type="verified-badge"></div>' !!}
 </div>
 @once
     <style>
@@ -26,6 +29,11 @@
             height: 40px;
             width: auto;
             max-width: 180px !important;
+        }
+        /* Reserve space so the empty/loading TheWebLink mount does not collapse the strip. */
+        #twl-widget-verified-badge {
+            min-height: 40px;
+            min-width: 140px;
         }
     </style>
 @endonce
