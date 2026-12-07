@@ -105,11 +105,11 @@ class GscIndexingFixesTest extends TestCase
 
         $this->get('/at/kontakt')
             ->assertOk()
-            ->assertSee('rel="canonical" href="'.url('/de/kontakt').'"', false)
+            ->assertSee('rel="canonical" href="'.url('/at/kontakt').'"', false)
             ->assertDontSee('rel="alternate" hreflang=', false);
         $this->get('/ch/kontakt')
             ->assertOk()
-            ->assertSee('rel="canonical" href="'.url('/de/kontakt').'"', false);
+            ->assertSee('rel="canonical" href="'.url('/ch/kontakt').'"', false);
         $this->get('/us/contact')
             ->assertOk()
             ->assertSee('rel="canonical" href="'.url('/contact').'"', false);
