@@ -152,8 +152,8 @@ class SemrushTechnicalSeoFixesTest extends TestCase
         $htaccess = (string) file_get_contents(public_path('.htaccess'));
         $this->assertStringContainsString('max-age=2592000', $htaccess);
         $this->assertStringContainsString('ASSET_FINGERPRINTED', $htaccess);
-        $this->assertStringContainsString('SetEnvIf Query_String', $htaccess);
         $this->assertStringContainsString('^/build/', $htaccess);
+        $this->assertHtaccessFingerprintsQueryStringAssets($htaccess);
 
         $css = $this->get('/css/hero.css')->assertOk();
         $this->assertStringContainsString('max-age=2592000', (string) $css->headers->get('Cache-Control'));
@@ -172,6 +172,13 @@ class SemrushTechnicalSeoFixesTest extends TestCase
         $fingerprintedImage = $this->get('/media/sites/cache-probe.webp?v=3')->assertOk();
         $this->assertStringContainsString('max-age=31536000', (string) $fingerprintedImage->headers->get('Cache-Control'));
         $this->assertStringContainsString('immutable', (string) $fingerprintedImage->headers->get('Cache-Control'));
+    }
+
+    public function test_htaccess_fingerprints_query_string_assets_via_rewrite(): void
+    {
+        $this->assertHtaccessFingerprintsQueryStringAssets(
+            (string) file_get_contents(public_path('.htaccess'))
+        );
     }
 
     public function test_hreflang_uses_regional_codes_skips_noindex_and_omits_israel(): void
@@ -204,6 +211,42 @@ class SemrushTechnicalSeoFixesTest extends TestCase
         $login = $this->get('/login')->assertOk()->getContent();
         $this->assertStringContainsString('name="robots" content="noindex, nofollow', $login);
         $this->assertSame([], $this->hreflangCluster($login));
+    }
+
+    private function assertHtaccessFingerprintsQueryStringAssets(string $htaccess): void
+    {
+        $this->assertStringNotContainsString(
+            'SetEnvIf Query_String',
+            $htaccess,
+            'SetEnvIf does not support a Query_String attribute; ?v= fingerprinting must use mod_rewrite.'
+        );
+        $this->assertStringContainsString('RewriteCond %{QUERY_STRING} (^|&)v=', $htaccess);
+        $this->assertStringContainsString(
+            'RewriteRule \.(css|js|png|jpe?g|gif|svg|webp|avif|woff2?|ttf|otf|ico)$ - [E=ASSET_FINGERPRINTED:1]',
+            $htaccess
+        );
+        $this->assertStringContainsString('env=ASSET_FINGERPRINTED', $htaccess);
+        $this->assertStringContainsString('env=REDIRECT_ASSET_FINGERPRINTED', $htaccess);
+        $this->assertStringContainsString('content-library\\.js$', $htaccess);
+        $this->assertStringContainsString('private, no-cache, must-revalidate', $htaccess);
+        $this->assertStringContainsString('max-age=2592000', $htaccess);
+        $this->assertStringContainsString('SetEnvIf Request_URI "^/build/" ASSET_FINGERPRINTED', $htaccess);
+
+        $queryPos = strpos($htaccess, 'RewriteCond %{QUERY_STRING} (^|&)v=');
+        $frontPos = strpos($htaccess, 'RewriteRule ^ index.php [L,QSA]');
+        $this->assertNotFalse($queryPos);
+        $this->assertNotFalse($frontPos);
+        $this->assertLessThan($frontPos, $queryPos, 'Query-string fingerprint rule must run before the front controller.');
+
+        $pathPattern = '#\.(css|js|png|jpe?g|gif|svg|webp|avif|woff2?|ttf|otf|ico)$#';
+        $this->assertMatchesRegularExpression($pathPattern, 'assets/css/hero.css');
+        $this->assertMatchesRegularExpression($pathPattern, 'assets/vendor/bootstrap-5.3.0/bootstrap.bundle.min.js');
+        $this->assertDoesNotMatchRegularExpression($pathPattern, 'index.php');
+
+        $queryPattern = '#(^|&)v=#';
+        $this->assertMatchesRegularExpression($queryPattern, 'v=1796621931');
+        $this->assertMatchesRegularExpression($queryPattern, 'foo=1&v=2');
+        $this->assertDoesNotMatchRegularExpression($queryPattern, 'nav=1');
     }
 
     /**
