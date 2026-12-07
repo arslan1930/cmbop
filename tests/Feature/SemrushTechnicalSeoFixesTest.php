@@ -231,6 +231,48 @@ class SemrushTechnicalSeoFixesTest extends TestCase
         $this->assertStringContainsString('private, no-cache, must-revalidate', $htaccess);
         $this->assertStringContainsString('max-age=2592000', $htaccess);
         $this->assertStringContainsString('SetEnvIf Request_URI "^/build/" ASSET_FINGERPRINTED', $htaccess);
+        $this->assertStringNotContainsString(
+            'expr=%{QUERY_STRING}',
+            $htaccess,
+            'Header expr= is Apache 2.4 ap_expr; LiteSpeed often ignores unknown Header syntax.'
+        );
+
+        $assetOpen = '<FilesMatch "\.(?:css|js|woff2|woff|png|jpe?g|gif|svg|webp|ico|avif)$">';
+        $assetStart = strpos($htaccess, $assetOpen);
+        $this->assertNotFalse($assetStart, 'Asset FilesMatch must exist.');
+        $assetEnd = strpos($htaccess, '</FilesMatch>', $assetStart);
+        $this->assertNotFalse($assetEnd);
+        $assetBlock = substr($htaccess, $assetStart, $assetEnd - $assetStart);
+        $thirtyPos = strpos($assetBlock, 'Header set Cache-Control "public, max-age=2592000"');
+        $yearPos = strpos($assetBlock, 'Header set Cache-Control "public, max-age=31536000, immutable" env=ASSET_FINGERPRINTED');
+        $redirectYearPos = strpos($assetBlock, 'Header set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_ASSET_FINGERPRINTED');
+        $this->assertNotFalse($thirtyPos, '30-day default must live inside the asset FilesMatch.');
+        $this->assertNotFalse($yearPos, '1-year env= header must live inside the asset FilesMatch so FilesMatch cannot overwrite it.');
+        $this->assertNotFalse($redirectYearPos);
+        $this->assertLessThan($yearPos, $thirtyPos, '30-day default must precede the 1-year env= override inside FilesMatch.');
+        $this->assertLessThan($redirectYearPos, $yearPos);
+
+        $afterAsset = substr($htaccess, $assetEnd);
+        $this->assertStringContainsString(
+            'SetEnvIf Request_URI "^/build/" ASSET_FINGERPRINTED',
+            $afterAsset
+        );
+        $this->assertStringContainsString(
+            'Header set Cache-Control "public, max-age=31536000, immutable" env=ASSET_FINGERPRINTED',
+            $afterAsset,
+            'Outer env= headers must remain for /build/ files FilesMatch does not cover.'
+        );
+        $this->assertStringContainsString(
+            'Header set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_ASSET_FINGERPRINTED',
+            $afterAsset
+        );
+
+        $libraryPos = strpos($htaccess, '<FilesMatch "content-library\\.js$">');
+        $this->assertNotFalse($libraryPos);
+        $this->assertGreaterThan($assetEnd, $libraryPos, 'content-library.js FilesMatch must come last so private no-cache wins.');
+        $libraryEnd = strpos($htaccess, '</FilesMatch>', $libraryPos);
+        $this->assertNotFalse($libraryEnd);
+        $this->assertStringNotContainsString('<FilesMatch', substr($htaccess, $libraryEnd + strlen('</FilesMatch>')));
 
         $queryPos = strpos($htaccess, 'RewriteCond %{QUERY_STRING} (^|&)v=');
         $frontPos = strpos($htaccess, 'RewriteRule ^ index.php [L,QSA]');
