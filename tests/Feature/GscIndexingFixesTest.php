@@ -112,7 +112,7 @@ class GscIndexingFixesTest extends TestCase
             ->assertSee('rel="canonical" href="'.url('/ch/kontakt').'"', false);
         $this->get('/us/contact')
             ->assertOk()
-            ->assertSee('rel="canonical" href="'.url('/contact').'"', false);
+            ->assertSee('rel="canonical" href="'.url('/us/contact').'"', false);
     }
 
     public function test_robots_allows_auth_pages_and_disk_copy_matches(): void
