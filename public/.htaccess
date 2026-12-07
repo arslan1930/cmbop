@@ -6,6 +6,10 @@
     Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
     <FilesMatch "\.(?:css|js|woff2|woff|png|jpe?g|gif|svg|webp|ico|avif)$">
         Header set Cache-Control "public, max-age=2592000"
+        # FilesMatch merges after directory-level Header, so the 1-year
+        # override must live here or the 30-day default wins.
+        Header set Cache-Control "public, max-age=31536000, immutable" env=ASSET_FINGERPRINTED
+        Header set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_ASSET_FINGERPRINTED
     </FilesMatch>
     SetEnvIf Request_URI "^/build/" ASSET_FINGERPRINTED
     Header set Cache-Control "public, max-age=31536000, immutable" env=ASSET_FINGERPRINTED
