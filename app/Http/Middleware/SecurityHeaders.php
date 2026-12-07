@@ -78,13 +78,37 @@ class SecurityHeaders
             }
         }
 
-        // Long-cache fingerprinted/static CSS & JS served from /css and /js
-        $path = $request->path();
-        if (preg_match('#^(css|js|assets)/#', $path) && $response->getStatusCode() === 200) {
-            $response->headers->set('Cache-Control', 'public, max-age=604800, immutable');
-        }
+        $this->applyStaticAssetCache($request, $response);
 
         return $response;
+    }
+
+    private function applyStaticAssetCache(Request $request, Response $response): void
+    {
+        if ($response->getStatusCode() !== 200) {
+            return;
+        }
+
+        $path = $request->path();
+        if (! preg_match('#^(css|js|assets|fonts|build|storage|vendor|media)/#', $path)) {
+            return;
+        }
+        if (str_ends_with($path, 'content-library.js')) {
+            return;
+        }
+
+        $fingerprinted = str_starts_with($path, 'build/')
+            || $request->query->has('v');
+
+        if ($fingerprinted) {
+            $response->headers->set('Cache-Control', 'public, max-age=31536000, immutable');
+
+            return;
+        }
+
+        if (preg_match('/\.(?:css|js|woff2|woff|ttf|otf|eot|png|jpe?g|gif|svg|webp|ico|avif)$/i', $path)) {
+            $response->headers->set('Cache-Control', 'public, max-age=2592000');
+        }
     }
 
     private function isNonHtmlDocument(Response $response): bool

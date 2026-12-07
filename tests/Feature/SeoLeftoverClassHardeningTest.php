@@ -17,6 +17,7 @@ class SeoLeftoverClassHardeningTest extends TestCase
         $this->assertStringContainsString('TrustedProxies.php', $bootstrap);
         $this->assertStringContainsString('SetLocale.php', $bootstrap);
         $this->assertStringContainsString('SecurityHeaders.php', $bootstrap);
+        $this->assertStringContainsString('ThrottleRequests.php', $bootstrap);
         $this->assertStringContainsString('$loadAppClass', $bootstrap);
         $this->assertStringContainsString('class_exists(ContentUploadService::class)', $bootstrap);
         $this->assertStringContainsString('prependToGroup(\'web\', CanonicalHost::class)', $bootstrap);
@@ -182,7 +183,8 @@ class SeoLeftoverClassHardeningTest extends TestCase
         $this->assertStringContainsString("view()->exists('advertiser.partials.metric-source')", (string) file_get_contents(base_path('resources/views/components/hero-catalog-preview.blade.php')));
         $this->assertStringContainsString("view()->exists('components.hero-catalog-preview')", (string) file_get_contents(base_path('resources/views/components/hero.blade.php')));
         $this->assertStringContainsString("view()->exists('components.hero')", (string) file_get_contents(base_path('resources/views/home.blade.php')));
-        $this->assertStringContainsString('slb-hero-catalog-clone', (string) file_get_contents(base_path('resources/views/components/hero.blade.php')));
+        $this->assertStringContainsString('slb-hero-catalog-clone', (string) file_get_contents(base_path('resources/views/components/hero-catalog-preview.blade.php')));
+        $this->assertStringContainsString('slb-hero-catalog-clone', (string) file_get_contents(public_path('assets/css/hero.css')));
         $this->assertStringContainsString("@include('components.hero')", (string) file_get_contents(base_path('resources/views/home.blade.php')));
         $this->assertStringNotContainsString('dashboard.png', (string) file_get_contents(base_path('resources/views/components/hero.blade.php')));
         $this->assertStringContainsString("view()->exists('components.country-lander-nav')", $marketplace);

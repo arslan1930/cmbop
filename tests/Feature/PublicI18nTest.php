@@ -32,15 +32,15 @@ class PublicI18nTest extends TestCase
         $this->get('/ro')
             ->assertOk()
             ->assertSee('Marketplace de guest post, backlinkuri și link building pentru România.', false)
-            ->assertSee('lang="ro"', false);
+            ->assertSee('lang="ro-RO"', false);
     }
 
     public function test_german_home_is_localized_with_hreflang(): void
     {
         $this->get('/de')
             ->assertOk()
-            ->assertSee('lang="de"', false)
-            ->assertSee('hreflang="de"', false)
+            ->assertSee('lang="de-DE"', false)
+            ->assertSee('hreflang="de-DE"', false)
             ->assertSee('hreflang="x-default"', false)
             ->assertSee('Marktplatz', false)
             ->assertSee('Registrieren', false);
@@ -145,8 +145,8 @@ class PublicI18nTest extends TestCase
             $this->assertStringNotContainsString('Monetizza il tuo inventario editoriale', $html, $path);
             $this->assertStringNotContainsString('Monetice su inventario editorial', $html, $path);
             $this->assertStringNotContainsString('Monetiseer uw redactionele inventaris', $html, $path);
-            $this->assertStringContainsString('hreflang="de"', $html, $path);
-            $this->assertStringContainsString('hreflang="fr"', $html, $path);
+            $this->assertStringContainsString('hreflang="de-DE"', $html, $path);
+            $this->assertStringContainsString('hreflang="fr-FR"', $html, $path);
             $this->assertStringContainsString(url('/register'), $html, $path);
         }
     }
@@ -155,11 +155,11 @@ class PublicI18nTest extends TestCase
     {
         foreach (['/de', '/fr', '/it', '/es', '/nl'] as $path) {
             $html = $this->get($path)->assertOk()->getContent();
-            $this->assertStringContainsString('hreflang="de"', $html, $path);
-            $this->assertStringContainsString('hreflang="it"', $html, $path);
-            $this->assertStringContainsString('hreflang="es"', $html, $path);
-            $this->assertStringContainsString('hreflang="fr"', $html, $path);
-            $this->assertStringContainsString('hreflang="nl"', $html, $path);
+            $this->assertStringContainsString('hreflang="de-DE"', $html, $path);
+            $this->assertStringContainsString('hreflang="it-IT"', $html, $path);
+            $this->assertStringContainsString('hreflang="es-ES"', $html, $path);
+            $this->assertStringContainsString('hreflang="fr-FR"', $html, $path);
+            $this->assertStringContainsString('hreflang="nl-NL"', $html, $path);
             $this->assertStringContainsString(url('/register'), $html, $path);
             $this->assertStringNotContainsString('/de/guest-posts-germany', $html, $path);
         }
@@ -279,7 +279,7 @@ class PublicI18nTest extends TestCase
             ->assertSee('/de/marktplatz', false)
             ->assertSee('/de/ueber-uns', false)
             ->assertSee('/fr/a-propos', false)
-            ->assertSee('hreflang="fr"', false)
+            ->assertSee('hreflang="fr-FR"', false)
             ->assertSee('hreflang="en-GB"', false)
             ->assertDontSee('hreflang="en-US"', false)
             ->assertDontSee('/de/marketplace', false)
@@ -328,8 +328,8 @@ class PublicI18nTest extends TestCase
             ->assertSee('lang="en-GB"', false)
             ->assertSee('hreflang="en-GB"', false)
             ->assertDontSee('hreflang="en-US"', false)
-            ->assertSee('hreflang="es"', false)
-            ->assertSee('hreflang="it"', false)
+            ->assertSee('hreflang="es-ES"', false)
+            ->assertSee('hreflang="it-IT"', false)
             ->assertSee('og:locale" content="en_GB"', false)
             ->assertSee('English (UK)', false)
             ->assertSee('English (US)', false)
@@ -375,12 +375,12 @@ class PublicI18nTest extends TestCase
 
         $this->get('/es')
             ->assertOk()
-            ->assertSee('lang="es"', false)
+            ->assertSee('lang="es-ES"', false)
             ->assertSee('Español', false);
 
         $this->get('/it')
             ->assertOk()
-            ->assertSee('lang="it"', false)
+            ->assertSee('lang="it-IT"', false)
             ->assertSee('Italiano', false);
     }
 

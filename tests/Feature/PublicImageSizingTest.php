@@ -110,7 +110,7 @@ class PublicImageSizingTest extends TestCase
         $this->assertStringContainsString('Gastbeitrag kaufen oder selbst Outreach?', $html);
         $this->assertStringContainsString('href="/de/gastbeitrag-kaufen"', $html);
         $this->assertStringContainsString('rel="canonical" href="'.PublicI18n::urlForLocale('blog/linkaufbau-strategien', 'de').'"', $html);
-        $this->assertStringContainsString('hreflang="de"', $html);
+        $this->assertStringContainsString('hreflang="de-DE"', $html);
         $this->assertStringNotContainsString('name="robots" content="noindex', $html);
         $this->assertStringNotContainsString('/uk', $html);
         $this->assertSame(1, preg_match_all('/<h1\b/i', $html));

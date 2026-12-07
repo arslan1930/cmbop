@@ -138,7 +138,7 @@ class HoverSystemTest extends TestCase
                     continue;
                 }
                 // Large standalone cards may still lift; chips in a row may not.
-                if (preg_match('/\.slb-feature|\.pricing-card|\.slb-step|\.slb-live-chat/', $rule[1])) {
+                if (preg_match('/\.slb-feature|\.pricing-card|\.slb-step|\.slb-live-chat|\.slb-hero-catalog-text/', $rule[1])) {
                     continue;
                 }
                 $offenders[] = basename($file).' — '.trim(preg_replace('/\s+/', ' ', $rule[1]));

@@ -110,6 +110,12 @@ return Application::configure(basePath: dirname(__DIR__))
             $middleware->appendToGroup('web', $webAppend);
         }
 
+        if ($loadAppClass('app/Http/Middleware/ThrottleRequests.php')) {
+            $middleware->alias([
+                'throttle' => \App\Http\Middleware\ThrottleRequests::class,
+            ]);
+        }
+
         // Queued mail needs a consumer. Hosts without a worker or a per-minute
         // cron have neither, so ordinary traffic drains the queue after the
         // response is already on its way out.

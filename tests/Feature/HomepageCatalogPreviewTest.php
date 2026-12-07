@@ -150,7 +150,7 @@ class HomepageCatalogPreviewTest extends TestCase
         $this->assertStringContainsString('Get Started', $html);
         $this->assertStringContainsString('Become a publisher', $html);
 
-        $hero = (string) file_get_contents(resource_path('views/components/hero.blade.php'));
+        $hero = (string) file_get_contents(public_path('assets/css/hero.css'));
         $this->assertMatchesRegularExpression(
             '/\.slb-hero-cta-group\s*\{[^}]*flex-wrap:\s*nowrap/s',
             $hero
@@ -175,27 +175,30 @@ class HomepageCatalogPreviewTest extends TestCase
         $this->assertNotFalse($catalogCssAt);
         $this->assertNotFalse($heroAt);
         $this->assertLessThan($heroAt, $catalogCssAt, 'catalog.css must load in head before the hero paints');
-        $this->assertStringContainsString('min-width: 720px', $html);
-        $this->assertStringContainsString('overscroll-behavior-x: contain', $html);
+        $this->assertStringContainsString('assets/css/hero.css', $html);
         $this->assertStringNotContainsString('235vw', $html);
         $this->assertStringNotContainsString('230vw', $html);
+
+        $heroCss = (string) file_get_contents(public_path('assets/css/hero.css'));
+        $this->assertStringContainsString('min-width: 720px', $heroCss);
+        $this->assertStringContainsString('overscroll-behavior-x: contain', $heroCss);
+        $this->assertStringContainsString('animation: none !important', $heroCss);
+        $this->assertStringNotContainsString('animation: slbHeroFade', $heroCss);
+        $this->assertStringNotContainsString('animation: slbHeroRise', $heroCss);
+        $this->assertStringContainsString('overflow-x: clip', $heroCss);
+        $this->assertStringContainsString('overflow-y: visible', $heroCss);
+        $this->assertStringNotContainsString('overflow-x: hidden', $heroCss);
+        $this->assertStringContainsString('overflow-x: visible', $heroCss);
+        $this->assertDoesNotMatchRegularExpression(
+            '/#main-content[^{;]*\{[^}]*overflow-x:\s*clip/',
+            $heroCss
+        );
 
         $hero = (string) file_get_contents(resource_path('views/components/hero.blade.php'));
         $this->assertStringContainsString('#mainNavbar .navbar-logo', $hero);
         $this->assertStringContainsString('max-height: 52px', $hero);
         $this->assertStringContainsString('transition: none !important', $hero);
-        $this->assertStringContainsString('animation: none !important', $hero);
-        $this->assertStringNotContainsString('animation: slbHeroFade', $hero);
-        $this->assertStringNotContainsString('animation: slbHeroRise', $hero);
-        $this->assertStringContainsString('overflow-x: clip', $hero);
-        $this->assertStringContainsString('overflow-y: visible', $hero);
-        $this->assertStringNotContainsString('overflow-x: hidden', $hero);
-        $this->assertStringContainsString('overflow-x: visible', $hero);
         $this->assertStringContainsString("view()->exists('components.hero-catalog-preview')", $hero);
-        $this->assertDoesNotMatchRegularExpression(
-            '/#main-content[^{;]*\{[^}]*overflow-x:\s*clip/',
-            $hero
-        );
     }
 
     public function test_every_locale_homepage_uses_the_catalog_clone_hero(): void

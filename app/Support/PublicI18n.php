@@ -124,15 +124,23 @@ class PublicI18n
         return match ($locale) {
             'en' => 'en-GB',
             'us' => 'en-US',
+            'de' => 'de-DE',
+            'fr' => 'fr-FR',
+            'nl' => 'nl-NL',
+            'es' => 'es-ES',
+            'it' => 'it-IT',
+            'pt' => 'pt-PT',
             'at' => 'de-AT',
             'ch' => 'de-CH',
+            'ro' => 'ro-RO',
             'gr' => 'el-GR',
             'dk' => 'da-DK',
             'se' => 'sv-SE',
             'no' => 'nb-NO',
+            'bg' => 'bg-BG',
+            'hu' => 'hu-HU',
             'ee' => 'et-EE',
             'pl' => 'pl-PL',
-            'pt' => 'pt-PT',
             default => $locale,
         };
     }
@@ -936,26 +944,18 @@ class PublicI18n
         ?string $pathOverride = null,
         ?array $pathByLocale = null
     ): array {
+        // noindex pages must stay noindex and must not join a hreflang cluster.
+        if (method_exists(self::class, 'robotsContent')) {
+            try {
+                if (str_contains((string) self::robotsContent($request), 'noindex')) {
+                    return [];
+                }
+            } catch (\Throwable) {
+            }
+        }
+
         if (! self::isPublicMarketingPath($request)) {
-            if (! self::isPublicAuthEntryPath($request)) {
-                return [];
-            }
-            // OAuth HTML is private consent chrome. Keep it crawlable so
-            // noindex can be observed, but do not attach a public cluster.
-            if (self::firstPathSegment($request) === 'oauth') {
-                return [];
-            }
-
-            $authPath = ltrim(self::pathWithoutLocale($request), '/');
-            $href = url('/'.$authPath);
-            if (function_exists('canonical_public_url')) {
-                $href = canonical_public_url($href);
-            }
-
-            return [
-                ['hreflang' => self::hreflang(self::default()), 'href' => $href],
-                ['hreflang' => 'x-default', 'href' => $href],
-            ];
+            return [];
         }
 
         $path = $pathOverride !== null ? ltrim($pathOverride, '/') : self::pathWithoutLocale($request);

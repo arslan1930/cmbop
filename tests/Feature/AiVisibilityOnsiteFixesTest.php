@@ -139,8 +139,8 @@ class AiVisibilityOnsiteFixesTest extends TestCase
         $this->assertSame('en', PublicI18n::moneyLanderXDefault('agenturen'));
 
         $en = $this->get('/for-agencies')->assertOk()->getContent();
-        $this->assertStringContainsString('hreflang="de" href="'.url('/de/agenturen').'"', $en);
-        $this->assertStringContainsString('hreflang="es" href="'.url('/es/agencias').'"', $en);
+        $this->assertStringContainsString('hreflang="de-DE" href="'.url('/de/agenturen').'"', $en);
+        $this->assertStringContainsString('hreflang="es-ES" href="'.url('/es/agencias').'"', $en);
         $this->assertStringContainsString('hreflang="x-default" href="'.url('/for-agencies').'"', $en);
 
         $de = $this->get('/de/agenturen')->assertOk()->getContent();

@@ -27,7 +27,7 @@ class AustrianMoneyLanderTest extends TestCase
                 ->assertSee($page['meta_title'], false)
                 ->assertSee('rel="canonical" href="'.url('/at/'.$slug).'"', false)
                 ->assertSee('hreflang="de-AT"', false)
-                ->assertSee('hreflang="de"', false)
+                ->assertSee('hreflang="de-DE"', false)
                 ->assertSee('hreflang="x-default"', false)
                 ->assertSee('lang="de-AT"', false)
                 ->assertSee(url('/register'), false)
@@ -48,9 +48,9 @@ class AustrianMoneyLanderTest extends TestCase
             $sharedWithItalian = class_exists(ItalianMoneyLanders::class)
                 && ItalianMoneyLanders::isSlug($slug);
             if ($sharedWithItalian) {
-                $this->assertStringContainsString('hreflang="it"', $html, $slug);
+                $this->assertStringContainsString('hreflang="it-IT"', $html, $slug);
             } elseif (! (class_exists(CommercialPageCluster::class) && CommercialPageCluster::owns($slug))) {
-                $this->assertStringNotContainsString('hreflang="it"', $html, $slug);
+                $this->assertStringNotContainsString('hreflang="it-IT"', $html, $slug);
             }
         }
     }
@@ -197,7 +197,7 @@ class AustrianMoneyLanderTest extends TestCase
     public function test_hreflang_uses_de_at_not_a_fake_austrian_language(): void
     {
         $this->assertSame('de-AT', PublicI18n::hreflang('at'));
-        $this->assertSame('de', PublicI18n::hreflang('de'));
+        $this->assertSame('de-DE', PublicI18n::hreflang('de'));
         $this->assertSame('de-CH', PublicI18n::hreflang('ch'));
         $this->assertSame('de', PublicI18n::messagesFallback('at'));
 

@@ -112,7 +112,7 @@ class NordicCeeMoneyLanderTest extends TestCase
                 'guide' => 'rukovodstvo',
                 'market' => 'pazar',
                 'prices' => 'ceni',
-                'hreflang' => 'bg',
+                'hreflang' => 'bg-BG',
                 'home_title' => 'Гост пост и linkbuilding в България | SEOLinkBuildings',
                 'market_title' => 'Каталог на publishers в България',
                 'price_title' => 'Колко струва гост пост в България',
@@ -137,7 +137,7 @@ class NordicCeeMoneyLanderTest extends TestCase
                 'guide' => 'utmutato',
                 'market' => 'piac',
                 'prices' => 'arak',
-                'hreflang' => 'hu',
+                'hreflang' => 'hu-HU',
                 'home_title' => 'Vendégposzt és linképítés Magyarországon | SEOLinkBuildings',
                 'market_title' => 'Publishers katalógusa Magyarországon',
                 'price_title' => 'Mennyibe kerül egy vendégposzt Magyarországon',
@@ -247,7 +247,7 @@ class NordicCeeMoneyLanderTest extends TestCase
                 $sharedWithItalian = class_exists(ItalianMoneyLanders::class)
                     && ItalianMoneyLanders::isSlug($slug);
                 if ($sharedWithItalian) {
-                    $this->assertStringContainsString('hreflang="it"', $html, $locale.' '.$slug);
+                    $this->assertStringContainsString('hreflang="it-IT"', $html, $locale.' '.$slug);
                 }
             }
         }
@@ -374,8 +374,8 @@ class NordicCeeMoneyLanderTest extends TestCase
         $this->assertSame('da-DK', PublicI18n::hreflang('dk'));
         $this->assertSame('sv-SE', PublicI18n::hreflang('se'));
         $this->assertSame('nb-NO', PublicI18n::hreflang('no'));
-        $this->assertSame('bg', PublicI18n::hreflang('bg'));
-        $this->assertSame('hu', PublicI18n::hreflang('hu'));
+        $this->assertSame('bg-BG', PublicI18n::hreflang('bg'));
+        $this->assertSame('hu-HU', PublicI18n::hreflang('hu'));
         $this->assertSame('et-EE', PublicI18n::hreflang('ee'));
         $this->assertSame('pl-PL', PublicI18n::hreflang('pl'));
         $this->assertSame('da_DK', PublicI18n::ogLocale('dk'));

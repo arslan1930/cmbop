@@ -22,7 +22,7 @@ class SeoTechnicalFixesTest extends TestCase
         $this->assertSame(['fr' => 'acheter-backlinks'], PublicI18n::moneyLanderPathByLocale('acheter-backlinks'));
 
         $html = $this->get('/fr/acheter-backlinks')->assertOk()->getContent();
-        $this->assertStringContainsString('hreflang="fr" href="'.url('/fr/acheter-backlinks').'"', $html);
+        $this->assertStringContainsString('hreflang="fr-FR" href="'.url('/fr/acheter-backlinks').'"', $html);
         $this->assertStringContainsString('hreflang="x-default" href="'.url('/fr/acheter-backlinks').'"', $html);
         $this->assertStringNotContainsString('hreflang="x-default" href="'.url('/guest-posts-france').'"', $html);
         $this->assertStringNotContainsString('name="robots" content="noindex', $html);
@@ -34,7 +34,7 @@ class SeoTechnicalFixesTest extends TestCase
         $this->assertSame('de', PublicI18n::moneyLanderXDefault('gastbeitrag-kaufen'));
 
         $html = $this->get('/fr/digital-pr')->assertOk()->getContent();
-        $this->assertStringContainsString('hreflang="it" href="'.url('/it/digital-pr').'"', $html);
+        $this->assertStringContainsString('hreflang="it-IT" href="'.url('/it/digital-pr').'"', $html);
         $this->assertStringContainsString('hreflang="x-default" href="'.url('/it/digital-pr').'"', $html);
     }
 

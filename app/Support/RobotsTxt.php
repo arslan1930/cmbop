@@ -34,11 +34,39 @@ class RobotsTxt
         ];
     }
 
+    /**
+     * Explicit crawlable asset prefixes. Semrush flags CSS/JS as blocked when
+     * these are only implied by Allow: /. Longest-match still lets
+     * Disallow: /assets/vendor/lottie/ win for the Lottie trees.
+     *
+     * @return list<string>
+     */
+    public static function assetAllows(): array
+    {
+        return [
+            '/assets/',
+            '/assets/css/',
+            '/assets/js/',
+            '/assets/img/',
+            '/assets/fonts/',
+            '/assets/brand/',
+            '/css/',
+            '/js/',
+            '/build/',
+            '/storage/',
+            '/vendor/',
+            '/fonts/',
+            '/media/',
+        ];
+    }
+
     /** @return list<string> */
     public static function allows(): array
     {
-        $allows = [
-            '/',
+        $allows = array_merge(
+            ['/'],
+            self::assetAllows(),
+            [
             '/marketplace',
             '/blog',
             '/become-a-publisher',
@@ -55,7 +83,8 @@ class RobotsTxt
             '/sponsored-articles',
             '/link-insertion',
             '/alternatives',
-        ];
+            ]
+        );
 
         if (class_exists(CountryLander::class)) {
             foreach (CountryLander::slugs() as $slug) {
@@ -74,6 +103,7 @@ class RobotsTxt
             '/marketing/',
             '/advertiser/',
             '/publisher/',
+            '/api/',
             '/profile',
             '/chat/',
             '/notifications',

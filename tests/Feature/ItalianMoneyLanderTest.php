@@ -28,9 +28,9 @@ class ItalianMoneyLanderTest extends TestCase
                 ->assertSee($page['h1'], false)
                 ->assertSee($page['meta_title'], false)
                 ->assertSee('rel="canonical" href="'.url('/it/'.$slug).'"', false)
-                ->assertSee('hreflang="it"', false)
+                ->assertSee('hreflang="it-IT"', false)
                 ->assertSee('hreflang="x-default"', false)
-                ->assertSee('lang="it"', false)
+                ->assertSee('lang="it-IT"', false)
                 ->assertSee(url('/register'), false)
                 ->assertSee('/it/mercato', false)
                 ->getContent();
@@ -44,9 +44,9 @@ class ItalianMoneyLanderTest extends TestCase
             $sharedWithGerman = class_exists(GermanMoneyLanders::class)
                 && GermanMoneyLanders::isSlug($slug);
             if ($sharedWithGerman) {
-                $this->assertStringContainsString('hreflang="de"', $html, $slug);
+                $this->assertStringContainsString('hreflang="de-DE"', $html, $slug);
             } elseif (! (class_exists(CommercialPageCluster::class) && CommercialPageCluster::owns($slug))) {
-                $this->assertStringNotContainsString('hreflang="de"', $html, $slug);
+                $this->assertStringNotContainsString('hreflang="de-DE"', $html, $slug);
             }
             $this->assertGreaterThanOrEqual(30, mb_strlen((string) $page['meta_title']), $slug);
             $this->assertLessThanOrEqual(70, mb_strlen((string) $page['meta_title']), $slug);

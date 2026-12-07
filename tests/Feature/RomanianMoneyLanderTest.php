@@ -24,9 +24,9 @@ class RomanianMoneyLanderTest extends TestCase
                 ->assertSee($page['h1'], false)
                 ->assertSee($page['meta_title'], false)
                 ->assertSee('rel="canonical" href="'.url('/ro/'.$slug).'"', false)
-                ->assertSee('hreflang="ro"', false)
+                ->assertSee('hreflang="ro-RO"', false)
                 ->assertSee('hreflang="x-default"', false)
-                ->assertSee('lang="ro"', false)
+                ->assertSee('lang="ro-RO"', false)
                 ->assertSee(url('/register'), false)
                 ->assertSee('/ro/piata', false)
                 ->getContent();
@@ -42,7 +42,7 @@ class RomanianMoneyLanderTest extends TestCase
             $sharedWithItalian = class_exists(ItalianMoneyLanders::class)
                 && ItalianMoneyLanders::isSlug($slug);
             if ($sharedWithItalian) {
-                $this->assertStringContainsString('hreflang="it"', $html, $slug);
+                $this->assertStringContainsString('hreflang="it-IT"', $html, $slug);
             }
         }
     }
@@ -78,7 +78,7 @@ class RomanianMoneyLanderTest extends TestCase
         $home = $this->get('/ro')->assertOk()->getContent();
         $this->assertStringContainsString('Guest post și link building în România | SEOLinkBuildings', $home);
         $this->assertStringContainsString('/ro/cumpara-guest-post', $home);
-        $this->assertStringContainsString('lang="ro"', $home);
+        $this->assertStringContainsString('lang="ro-RO"', $home);
 
         $buy = $this->get('/ro/cumpara-guest-post')->assertOk()->getContent();
         $this->assertStringContainsString('nu inventăm un CUI românesc', $buy);
