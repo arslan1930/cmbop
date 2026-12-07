@@ -39,15 +39,17 @@ class LocaleCanonicalAndOpenGraphTest extends TestCase
         $us = $this->headTags($this->get('/us')->assertOk()->getContent());
 
         $this->assertSame(url('/'), $uk['canonical']);
-        $this->assertSame(url('/'), $us['canonical']);
+        $this->assertSame(url('/us'), $us['canonical']);
 
         foreach (PublicI18n::supported() as $locale) {
             foreach (['', 'marketplace', 'blog'] as $english) {
                 $path = LocalizedPublicPath::publicPath($english, $locale);
                 $tags = $this->headTags($this->get($path)->assertOk()->getContent());
-                $expected = LocaleIndexability::isIndexable($locale, $english)
-                    ? url($path)
-                    : url(LocalizedPublicPath::publicPath($english, LocaleIndexability::parentLocale($locale)));
+                if (LocaleIndexability::consolidatesToGerman($locale, $english)) {
+                    $expected = url(LocalizedPublicPath::publicPath($english, 'de'));
+                } else {
+                    $expected = url($path);
+                }
                 $this->assertSame($expected, $tags['canonical'], $path);
                 $this->assertSame($tags['canonical'], $tags['og_url'], $path.' og:url');
                 $this->assertMatchesRegularExpression('#^https?://#i', (string) $tags['canonical'], $path);

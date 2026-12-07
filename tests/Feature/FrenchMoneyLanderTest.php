@@ -205,9 +205,11 @@ class FrenchMoneyLanderTest extends TestCase
         $this->assertSame('fr', PublicI18n::moneyLanderXDefault('acheter-guest-post'));
         $this->assertSame('fr', PublicI18n::moneyLanderXDefault('netlinking'));
         $digitalPr = PublicI18n::moneyLanderLocales('digital-pr');
-        foreach (['it', 'de', 'at', 'ch', 'es', 'pt', 'ro', 'fr', 'nl', 'dk', 'se', 'no', 'bg', 'hu', 'ee', 'pl'] as $code) {
+        foreach (['it', 'de', 'es', 'pt', 'ro', 'fr', 'nl', 'dk', 'se', 'no', 'bg', 'hu', 'ee', 'pl'] as $code) {
             $this->assertContains($code, $digitalPr, $code);
         }
+        $this->assertNotContains('at', $digitalPr);
+        $this->assertNotContains('ch', $digitalPr);
         $this->assertSame('it', PublicI18n::moneyLanderXDefault('digital-pr'));
     }
 

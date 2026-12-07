@@ -87,8 +87,8 @@ class LiveLinkChecklistBlogPost
         $pricing = '/pricing';
         $blog = '/blog';
         $faq = '/faq';
-        $guestEurope = '/blog/gastbeitraege-kaufen-europa-publisher-sites-richtig-waehlen';
-        $backlinksDe = '/blog/backlinks-aufbauen-die-echte-rankings-erzielen-nicht-nur-zahlen';
+        $guestEurope = '/de/blog/gastbeitraege-kaufen-europa-publisher-sites-richtig-waehlen';
+        $backlinksDe = '/de/blog/backlinks-aufbauen-die-echte-rankings-erzielen-nicht-nur-zahlen';
         $imgAttributes = BlogInlineImages::publicUrl(self::IMAGE_ATTRIBUTES);
         $imgRankings = BlogInlineImages::publicUrl(self::IMAGE_RANKINGS);
 

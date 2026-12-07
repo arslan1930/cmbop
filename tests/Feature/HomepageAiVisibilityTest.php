@@ -41,7 +41,7 @@ class HomepageAiVisibilityTest extends TestCase
         $this->assertStringContainsString('"@type":"Organization"', $html);
         $this->assertStringContainsString('"@type":"WebSite"', $html);
         $this->assertStringContainsString('"@type":"BreadcrumbList"', $html);
-        $this->assertStringContainsString('"@type":"SearchAction"', $html);
+        $this->assertStringNotContainsString('"@type":"SearchAction"', $html);
         $this->assertStringNotContainsString('"@type":"SoftwareApplication"', $html);
         $this->assertStringNotContainsString('"price":"0"', $html);
         $this->assertStringContainsString('"price":"20"', $html);

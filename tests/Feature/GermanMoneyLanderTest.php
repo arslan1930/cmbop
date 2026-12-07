@@ -203,8 +203,8 @@ class GermanMoneyLanderTest extends TestCase
         $shared = Request::create('/de/digital-pr', 'GET');
         $this->assertSame(url('/it/digital-pr'), PublicI18n::switchUrl($shared, 'it'));
         $this->assertSame(url('/de/digital-pr'), PublicI18n::switchUrl($shared, 'de'));
-        $this->assertSame(url('/at/digital-pr'), PublicI18n::switchUrl($shared, 'at'));
-        $this->assertSame(url('/ch/digital-pr'), PublicI18n::switchUrl($shared, 'ch'));
+        $this->assertSame(url('/de/digital-pr'), PublicI18n::switchUrl($shared, 'at'));
+        $this->assertSame(url('/de/digital-pr'), PublicI18n::switchUrl($shared, 'ch'));
         $this->assertSame(url('/es/digital-pr'), PublicI18n::switchUrl($shared, 'es'));
         $this->assertSame(url('/fr/digital-pr'), PublicI18n::switchUrl($shared, 'fr'));
     }

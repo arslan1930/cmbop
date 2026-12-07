@@ -49,7 +49,7 @@
             <a class="nav-link px-2 px-lg-3" href="{{ localized_url('how-it-works') }}">{{ __('messages.nav_how_it_works') }}</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link px-2 px-lg-3" href="{{ localized_url('blog') }}">{{ __('messages.blog') }}</a>
+            <a class="nav-link px-2 px-lg-3" href="{{ (class_exists(\App\Support\PublicI18n::class) && method_exists(\App\Support\PublicI18n::class, 'blogIndexUrl')) ? \App\Support\PublicI18n::blogIndexUrl() : localized_url('blog') }}">{{ __('messages.blog') }}</a>
           </li>
           <li class="nav-item">
             <a class="nav-link px-2 px-lg-3" href="{{ localized_url('contact') }}">{{ __('messages.contact') }}</a>

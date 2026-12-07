@@ -88,6 +88,50 @@ class LocaleIndexability
         return $out;
     }
 
+    /**
+     * AT/CH pages the owner consolidates onto the German URL.
+     * English path keys and money-lander slugs (including the live /preise slug).
+     *
+     * @return list<string>
+     */
+    public static function dachDeCanonicalPaths(): array
+    {
+        return [
+            'pricing',
+            'preise',
+            'agenturen',
+            'digital-pr',
+            'niche-edits',
+            'backlinks-kaufen',
+        ];
+    }
+
+    /**
+     * /at|/ch versions of preise, agenturen, digital-pr, niche-edits and
+     * backlinks-kaufen canonicalise to /de and stay out of those hreflang clusters.
+     */
+    public static function consolidatesToGerman(string $locale, string $englishPath): bool
+    {
+        $locale = strtolower(trim($locale));
+        if (! in_array($locale, ['at', 'ch'], true)) {
+            return false;
+        }
+
+        $englishPath = ltrim($englishPath, '/');
+        $rawFirst = $englishPath === '' ? '' : explode('/', $englishPath, 2)[0];
+
+        if (class_exists(LocalizedPublicPath::class) && method_exists(LocalizedPublicPath::class, 'canonicalize')) {
+            $englishPath = LocalizedPublicPath::canonicalize($englishPath);
+        }
+
+        $first = $englishPath === '' ? '' : explode('/', $englishPath, 2)[0];
+        $needles = self::dachDeCanonicalPaths();
+
+        return in_array($englishPath, $needles, true)
+            || in_array($first, $needles, true)
+            || in_array($rawFirst, $needles, true);
+    }
+
     public static function isIndexable(string $locale, string $englishPath): bool
     {
         $locale = strtolower(trim($locale));
@@ -95,6 +139,10 @@ class LocaleIndexability
         $default = class_exists(PublicI18n::class) && method_exists(PublicI18n::class, 'default')
             ? PublicI18n::default()
             : 'en';
+
+        if (method_exists(self::class, 'consolidatesToGerman') && self::consolidatesToGerman($locale, $englishPath)) {
+            return false;
+        }
 
         if ($locale === '' || ($locale === $default && ! str_starts_with($englishPath, 'blog/'))) {
             return true;
@@ -165,24 +213,43 @@ class LocaleIndexability
     }
 
     /**
-     * URL Google should index for this request. Thin copies point at the
-     * parent locale (UK English, or /de/* for AT/CH German clones).
+     * URL Google should treat as canonical for this request.
+     * Thin noindex stubs stay self-canonical. AT/CH consolidating pages
+     * point at the /de equivalent.
      */
     public static function canonicalUrl(Request $request): string
     {
         $path = self::englishPath($request);
         $locale = app()->getLocale();
-        if (! self::isThinDuplicate($request)) {
-            return class_exists(PublicI18n::class) && method_exists(PublicI18n::class, 'urlForLocale')
-                ? PublicI18n::urlForLocale($path, $locale)
-                : url($request->path() === '/' ? '/' : '/'.$request->path());
+        $self = class_exists(PublicI18n::class) && method_exists(PublicI18n::class, 'urlForLocale')
+            ? PublicI18n::urlForLocale($path, $locale)
+            : url($request->path() === '/' ? '/' : '/'.$request->path());
+
+        if (method_exists(self::class, 'consolidatesToGerman') && self::consolidatesToGerman($locale, $path)) {
+            $target = class_exists(PublicI18n::class) && method_exists(PublicI18n::class, 'urlForLocale')
+                ? PublicI18n::urlForLocale($path, 'de')
+                : url('/de/'.ltrim($path, '/'));
+
+            return self::withPageQuery($target, $request);
         }
 
-        $parent = self::parentLocale($locale);
+        if (! self::isThinDuplicate($request)) {
+            return $self;
+        }
 
-        return class_exists(PublicI18n::class) && method_exists(PublicI18n::class, 'urlForLocale')
-            ? PublicI18n::urlForLocale($path, $parent)
-            : url('/'.ltrim($path, '/'));
+        // noindex locale shells keep a self-canonical so they do not
+        // advertise a different-language URL as the preferred one.
+        return self::withPageQuery($self, $request);
+    }
+
+    private static function withPageQuery(string $url, Request $request): string
+    {
+        $page = (int) $request->query('page', 1);
+        if ($page <= 1 || str_contains($url, '?')) {
+            return $url;
+        }
+
+        return $url.'?page='.$page;
     }
 
     /**

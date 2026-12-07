@@ -149,6 +149,11 @@ class SitemapController extends Controller
                 if (! is_string($slug) || $slug === '') {
                     continue;
                 }
+                if (class_exists(LocaleIndexability::class)
+                    && method_exists(LocaleIndexability::class, 'isIndexable')
+                    && ! LocaleIndexability::isIndexable($locale, $slug)) {
+                    continue;
+                }
                 [$locales, $paths] = $this->moneyLanderSitemapCluster($slug, [$locale]);
                 $entry = $this->urlEntry($slug, $locale, 'weekly', '0.85', $locales, $paths);
                 $urls[] = $this->withMoneyLanderXDefault($entry, $slug, $paths);
@@ -259,9 +264,16 @@ class SitemapController extends Controller
         if (is_string($moneyClass) && method_exists($moneyClass, 'slugs')) {
             try {
                 foreach ($moneyClass::slugs() as $slug) {
-                    if (is_string($slug) && $slug !== '') {
-                        return true;
+                    if (! is_string($slug) || $slug === '') {
+                        continue;
                     }
+                    if (class_exists(LocaleIndexability::class)
+                        && method_exists(LocaleIndexability::class, 'isIndexable')
+                        && ! LocaleIndexability::isIndexable($locale, $slug)) {
+                        continue;
+                    }
+
+                    return true;
                 }
             } catch (\Throwable) {
             }
@@ -282,13 +294,14 @@ class SitemapController extends Controller
     }
 
     /**
-     * Newest published translation per locale, for the sitemap index lastmod.
-     * Locales with no posts omit lastmod — do not copy another locale's date.
+     * Newest content stamp per locale for the sitemap index lastmod:
+     * published translation updated_at, or the view/translation file mtime.
      *
      * @return array<string, string>
      */
     private function sitemapIndexLastmods(): array
     {
+        $lastmods = [];
         try {
             $rows = BlogTranslation::query()
                 ->where('is_published', true)
@@ -300,7 +313,6 @@ class SitemapController extends Controller
             $rows = collect();
         }
 
-        $lastmods = [];
         foreach ($rows as $row) {
             $locale = (string) ($row->locale ?? '');
             $lastmod = $row->lastmod ?? null;
@@ -311,6 +323,17 @@ class SitemapController extends Controller
                 $lastmods[$locale] = Carbon::parse($lastmod)->toAtomString();
             } catch (\Throwable) {
                 continue;
+            }
+        }
+
+        foreach ($this->supportedLocales() as $locale) {
+            $fileStamp = $this->localeFileStamp($locale);
+            if ($fileStamp === null) {
+                continue;
+            }
+            $current = $lastmods[$locale] ?? null;
+            if (! is_string($current) || $current === '' || $fileStamp > $current) {
+                $lastmods[$locale] = $fileStamp;
             }
         }
 
@@ -400,6 +423,11 @@ class SitemapController extends Controller
             }
             foreach ($moneySlugs as $slug) {
                 if (! is_string($slug) || $slug === '') {
+                    continue;
+                }
+                if (class_exists(LocaleIndexability::class)
+                    && method_exists(LocaleIndexability::class, 'isIndexable')
+                    && ! LocaleIndexability::isIndexable($locale, $slug)) {
                     continue;
                 }
                 [$locales, $paths] = $this->moneyLanderSitemapCluster($slug, [$locale]);
@@ -621,12 +649,153 @@ class SitemapController extends Controller
             'href' => PublicI18n::urlForLocale($xDefaultPath, $xDefault),
         ];
 
-        return [
+        $entry = [
             'loc' => PublicI18n::urlForLocale($path, $locale),
             'changefreq' => $changefreq,
             'priority' => $priority,
             'alternates' => $alternates,
         ];
+
+        if (! str_starts_with(ltrim($path, '/'), 'blog/')) {
+            $entry = $this->withLastmod($entry, $this->resourceLastmod($path, $locale));
+        }
+
+        return $entry;
+    }
+
+    /**
+     * Real lastmod: view/translation file mtime (and money-lander class when it owns the slug).
+     */
+    private function resourceLastmod(string $path, string $locale): ?string
+    {
+        $stamps = [
+            $this->fileStamp($this->viewFileForPath($path, $locale)),
+            $this->localeFileStamp($locale),
+        ];
+
+        $moneyClass = $this->moneyLanderClasses()[$locale] ?? null;
+        if (is_string($moneyClass) && class_exists($moneyClass) && method_exists($moneyClass, 'isSlug')) {
+            try {
+                if ($moneyClass::isSlug(ltrim($path, '/'))) {
+                    $stamps[] = $this->classFileStamp($moneyClass);
+                }
+            } catch (\Throwable) {
+            }
+        }
+
+        return $this->latestStamp($stamps);
+    }
+
+    /**
+     * Newest view/lang/class stamp for a locale sitemap (and the index lastmod).
+     */
+    private function localeFileStamp(string $locale): ?string
+    {
+        $stamps = [
+            $this->fileStamp(resource_path('views/home.blade.php')),
+            $this->fileStamp(resource_path('views/pages/marketplace.blade.php')),
+            $this->fileStamp(resource_path('lang/'.$locale.'/messages.php')),
+            $this->fileStamp(resource_path('lang/en/messages.php')),
+            $this->fileStamp(app_path('Support/LocalizedPublicPath.php')),
+        ];
+
+        $parent = class_exists(LocaleIndexability::class) && method_exists(LocaleIndexability::class, 'parentLocale')
+            ? LocaleIndexability::parentLocale($locale)
+            : 'en';
+        if ($parent !== $locale) {
+            $stamps[] = $this->fileStamp(resource_path('lang/'.$parent.'/messages.php'));
+        }
+
+        $moneyClass = $this->moneyLanderClasses()[$locale] ?? null;
+        if (is_string($moneyClass)) {
+            $stamps[] = $this->classFileStamp($moneyClass);
+        }
+
+        return $this->latestStamp($stamps);
+    }
+
+    private function viewFileForPath(string $path, string $locale): ?string
+    {
+        $path = ltrim($path, '/');
+        $map = [
+            '' => 'home.blade.php',
+            'marketplace' => 'pages/marketplace.blade.php',
+            'pricing' => 'pages/pricing.blade.php',
+            'about' => 'pages/about.blade.php',
+            'faq' => 'pages/faq.blade.php',
+            'how-it-works' => 'pages/how-it-works.blade.php',
+            'become-a-publisher' => 'pages/become-a-publisher.blade.php',
+            'why-choose-us' => 'pages/why-choose-us.blade.php',
+            'contact' => 'pages/contact.blade.php',
+            'blog' => 'pages/blog.blade.php',
+            'privacy-policy' => 'pages/privacy-policy.blade.php',
+            'terms-of-services' => 'pages/terms-of-services.blade.php',
+            'cookie-policy' => 'pages/cookie-policy.blade.php',
+            'refund-policy' => 'pages/refund-policy.blade.php',
+            'is-seolinkbuildings-safe' => 'pages/is-it-safe.blade.php',
+            'guest-post-prices-europe' => 'pages/guest-post-prices-europe.blade.php',
+        ];
+
+        $english = $path;
+        if (class_exists(LocalizedPublicPath::class) && method_exists(LocalizedPublicPath::class, 'canonicalize')) {
+            $english = LocalizedPublicPath::canonicalize($path);
+        }
+
+        if (isset($map[$english])) {
+            return resource_path('views/'.$map[$english]);
+        }
+        if (str_starts_with($english, 'guest-posts-') || str_starts_with($path, 'guest-posts-')) {
+            return resource_path('views/pages/guest-posts-country.blade.php');
+        }
+        if (str_starts_with($english, 'author/') || $english === 'author') {
+            return resource_path('views/pages/author.blade.php');
+        }
+
+        $moneyViews = [
+            'de' => 'pages/german-money-lander.blade.php',
+            'at' => 'pages/austrian-money-lander.blade.php',
+            'ch' => 'pages/swiss-money-lander.blade.php',
+            'fr' => 'pages/french-money-lander.blade.php',
+            'nl' => 'pages/dutch-money-lander.blade.php',
+            'es' => 'pages/spanish-money-lander.blade.php',
+            'it' => 'pages/italian-money-lander.blade.php',
+            'pt' => 'pages/portuguese-money-lander.blade.php',
+            'ro' => 'pages/romanian-money-lander.blade.php',
+            'en' => 'pages/english-money-lander.blade.php',
+        ];
+        if (isset($moneyViews[$locale])) {
+            return resource_path('views/'.$moneyViews[$locale]);
+        }
+
+        return resource_path('views/pages/money-lander.blade.php');
+    }
+
+    private function classFileStamp(string $class): ?string
+    {
+        try {
+            $file = (new \ReflectionClass($class))->getFileName();
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return is_string($file) ? $this->fileStamp($file) : null;
+    }
+
+    private function fileStamp(?string $path): ?string
+    {
+        if (! is_string($path) || $path === '' || ! is_file($path)) {
+            return null;
+        }
+        $mtime = @filemtime($path);
+        if (! is_int($mtime) || $mtime < 1) {
+            return null;
+        }
+
+        try {
+            return Carbon::createFromTimestamp($mtime)->toAtomString();
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /**

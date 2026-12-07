@@ -1,5 +1,7 @@
 @php
-  $blogIndexUrl = localized_url('blog');
+  $blogIndexUrl = (class_exists(\App\Support\PublicI18n::class) && method_exists(\App\Support\PublicI18n::class, 'blogIndexUrl'))
+    ? \App\Support\PublicI18n::blogIndexUrl()
+    : localized_url('blog');
 @endphp
 
 <footer class="bg-light text-dark pt-5 pb-4 slb-footer">

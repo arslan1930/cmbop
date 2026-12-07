@@ -82,7 +82,7 @@ class SeoAndSecurityHeadersTest extends TestCase
         );
         preg_match('#<url>\s*<loc>[^<]*/marketplace</loc>(.*?)</url>#s', $en, $market);
         $this->assertNotEmpty($market[1] ?? null);
-        $this->assertStringNotContainsString('<lastmod>', $market[1]);
+        $this->assertMatchesRegularExpression('#<lastmod>\d{4}-\d{2}-\d{2}T#', $market[1]);
 
         $this->get('/robots.txt')
             ->assertOk()
@@ -195,7 +195,7 @@ class SeoAndSecurityHeadersTest extends TestCase
         $this->assertStringContainsString('"@type":"Service"', $html);
         $this->assertStringContainsString('"@type":"OfferCatalog"', $html);
         $this->assertStringContainsString('"@type":"FAQPage"', $html);
-        $this->assertStringContainsString('"@type":"SearchAction"', $html);
+        $this->assertStringNotContainsString('"@type":"SearchAction"', $html);
         $this->assertStringNotContainsString('"@type":"SoftwareApplication"', $html);
         $this->assertStringNotContainsString('"price":"0"', $html);
         $this->assertStringContainsString('17392540', $html);
@@ -294,7 +294,7 @@ class SeoAndSecurityHeadersTest extends TestCase
         $html = $this->get('/blog?page=2')
             ->assertOk()
             ->assertSee('rel="canonical" href="'.url('/blog').'?page=2"', false)
-            ->assertSee('name="robots" content="noindex, follow"', false)
+            ->assertSee('name="robots" content="index, follow', false)
             ->assertSee(' — Page 2', false)
             ->assertDontSee('hreflang="de"', false)
             ->getContent();

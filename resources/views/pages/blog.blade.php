@@ -17,7 +17,6 @@
 @section('description', $blogDescription)
 @section('canonical', $blogCanonical)
 @if($blogPage > 1)
-@section('robots', 'noindex, follow')
 @section('skip_hreflang', '1')
 @endif
 

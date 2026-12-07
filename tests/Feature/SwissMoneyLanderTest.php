@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Support\AustrianMoneyLanders;
 use App\Support\CommercialPageCluster;
 use App\Support\GermanMoneyLanders;
+use App\Support\LocaleIndexability;
 use App\Support\PublicI18n;
 use App\Support\SwissMoneyLanders;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,6 +21,10 @@ class SwissMoneyLanderTest extends TestCase
         foreach (SwissMoneyLanders::slugs() as $slug) {
             $page = SwissMoneyLanders::find($slug);
             $this->assertNotNull($page, $slug);
+
+            if (LocaleIndexability::consolidatesToGerman('ch', $slug)) {
+                continue;
+            }
 
             $html = $this->get('/ch/'.$slug)
                 ->assertOk()
@@ -125,10 +130,14 @@ class SwissMoneyLanderTest extends TestCase
     {
         $xml = $this->get('/sitemap-ch.xml')->assertOk()->getContent();
         foreach (SwissMoneyLanders::slugs() as $slug) {
+            if (LocaleIndexability::consolidatesToGerman('ch', $slug)) {
+                $this->assertStringNotContainsString('/ch/'.$slug.'</loc>', $xml, $slug);
+                continue;
+            }
             $this->assertStringContainsString('/ch/'.$slug, $xml, $slug);
         }
         $this->assertStringContainsString('/ch/marktplatz', $xml);
-        $this->assertStringContainsString('/ch/preise', $xml);
+        $this->assertStringNotContainsString('/ch/preise', $xml);
         $this->assertStringNotContainsString('/ch/guest-post-kaufen', $xml);
         $this->assertStringNotContainsString('/ch/preisliste', $xml);
         $this->assertStringNotContainsString('/ch/linkaufbau', $xml);
@@ -149,8 +158,8 @@ class SwissMoneyLanderTest extends TestCase
         $shared = Request::create('/ch/digital-pr', 'GET');
         $this->assertSame(url('/it/digital-pr'), PublicI18n::switchUrl($shared, 'it'));
         $this->assertSame(url('/de/digital-pr'), PublicI18n::switchUrl($shared, 'de'));
-        $this->assertSame(url('/at/digital-pr'), PublicI18n::switchUrl($shared, 'at'));
-        $this->assertSame(url('/ch/digital-pr'), PublicI18n::switchUrl($shared, 'ch'));
+        $this->assertSame(url('/de/digital-pr'), PublicI18n::switchUrl($shared, 'at'));
+        $this->assertSame(url('/de/digital-pr'), PublicI18n::switchUrl($shared, 'ch'));
         $this->assertSame(url('/es/digital-pr'), PublicI18n::switchUrl($shared, 'es'));
         $this->assertSame(url('/fr/digital-pr'), PublicI18n::switchUrl($shared, 'fr'));
     }

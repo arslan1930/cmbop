@@ -250,8 +250,8 @@ class BlogRoutesTest extends TestCase
             ->assertSee('/how-it-works', false)
             ->assertSee('/pricing', false)
             ->assertSee('/faq', false)
-            ->assertSee('/blog/gastbeitraege-kaufen-europa-publisher-sites-richtig-waehlen', false)
-            ->assertSee('/blog/backlinks-aufbauen-die-echte-rankings-erzielen-nicht-nur-zahlen', false);
+            ->assertSee('/de/blog/gastbeitraege-kaufen-europa-publisher-sites-richtig-waehlen', false)
+            ->assertSee('/de/blog/backlinks-aufbauen-die-echte-rankings-erzielen-nicht-nur-zahlen', false);
 
         $this->get('/fr/blog/'.$slug)
             ->assertRedirect($canonical);

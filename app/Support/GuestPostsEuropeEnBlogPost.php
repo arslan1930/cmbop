@@ -84,7 +84,7 @@ class GuestPostsEuropeEnBlogPost
         $marketplace = '/marketplace';
         $register = '/register';
         $chooseSite = '/blog/how-to-choose-a-publisher-site-dr-da-traffic-niche';
-        $germanTwin = '/blog/gastbeitraege-kaufen-europa-publisher-sites-richtig-waehlen';
+        $germanTwin = '/de/blog/gastbeitraege-kaufen-europa-publisher-sites-richtig-waehlen';
         $imgChecklist = BlogInlineImages::publicUrl(self::IMAGE_CHECKLIST);
         $imgLanguages = BlogInlineImages::publicUrl(self::IMAGE_LANGUAGES);
 

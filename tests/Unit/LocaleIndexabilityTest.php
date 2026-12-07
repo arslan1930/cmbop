@@ -31,7 +31,7 @@ class LocaleIndexabilityTest extends TestCase
         foreach (['at', 'ch'] as $locale) {
             $this->assertTrue(LocaleIndexability::isIndexable($locale, ''));
             $this->assertTrue(LocaleIndexability::isIndexable($locale, 'marketplace'));
-            $this->assertTrue(LocaleIndexability::isIndexable($locale, 'pricing'));
+            $this->assertFalse(LocaleIndexability::isIndexable($locale, 'pricing'));
             $this->assertFalse(LocaleIndexability::isIndexable($locale, 'about'));
             $this->assertFalse(LocaleIndexability::isIndexable($locale, 'contact'));
             $this->assertFalse(LocaleIndexability::isIndexable($locale, 'faq'));
@@ -86,21 +86,39 @@ class LocaleIndexabilityTest extends TestCase
         $this->assertNotContains('gr', $locales);
     }
 
-    public function test_thin_request_points_canonical_at_the_parent(): void
+    public function test_thin_request_stays_self_canonical(): void
     {
         app()->setLocale('us');
         $request = Request::create('http://localhost/us/about', 'GET');
         $this->assertTrue(LocaleIndexability::isThinDuplicate($request));
-        $this->assertSame(url('/about'), LocaleIndexability::canonicalUrl($request));
+        $this->assertSame(url('/us/about'), LocaleIndexability::canonicalUrl($request));
 
         app()->setLocale('at');
         $at = Request::create('http://localhost/at/ueber-uns', 'GET');
         $this->assertTrue(LocaleIndexability::isThinDuplicate($at));
-        $this->assertSame(url('/de/ueber-uns'), LocaleIndexability::canonicalUrl($at));
+        $this->assertSame(url('/at/ueber-uns'), LocaleIndexability::canonicalUrl($at));
 
         app()->setLocale('de');
         $de = Request::create('http://localhost/de/ueber-uns', 'GET');
         $this->assertFalse(LocaleIndexability::isThinDuplicate($de));
         $this->assertSame(url('/de/ueber-uns'), LocaleIndexability::canonicalUrl($de));
+    }
+
+    public function test_at_and_ch_money_pages_consolidate_to_german(): void
+    {
+        foreach (['at', 'ch'] as $locale) {
+            foreach (['pricing', 'preise', 'agenturen', 'digital-pr', 'niche-edits', 'backlinks-kaufen'] as $path) {
+                $this->assertTrue(LocaleIndexability::consolidatesToGerman($locale, $path), $locale.' '.$path);
+                $this->assertFalse(LocaleIndexability::isIndexable($locale, $path), $locale.' '.$path);
+            }
+            $this->assertFalse(LocaleIndexability::consolidatesToGerman($locale, ''));
+            $this->assertFalse(LocaleIndexability::consolidatesToGerman($locale, 'marketplace'));
+            $this->assertFalse(LocaleIndexability::consolidatesToGerman($locale, 'gastbeitrag-kaufen'));
+            $this->assertTrue(LocaleIndexability::isIndexable($locale, 'gastbeitrag-kaufen'));
+        }
+
+        app()->setLocale('at');
+        $preise = Request::create('http://localhost/at/preise', 'GET');
+        $this->assertSame(url('/de/preise'), LocaleIndexability::canonicalUrl($preise));
     }
 }

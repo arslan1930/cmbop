@@ -173,7 +173,7 @@ class GscIndexingFixesTest extends TestCase
             '#<loc>[^<]*sitemap-en.xml</loc>\s*<lastmod>#',
             $index
         );
-        $this->assertDoesNotMatchRegularExpression(
+        $this->assertMatchesRegularExpression(
             '#<loc>[^<]*sitemap-pl.xml</loc>\s*<lastmod>#',
             $index
         );

@@ -295,6 +295,7 @@ class CatalogProductTabsTest extends TestCase
         $this->assertStringContainsString('Gastbeiträge', $html);
         $this->assertStringContainsString('Link-Einfügungen', $html);
         $this->assertStringContainsString('Demnächst', $html);
-        $this->assertStringContainsString('/de/link-insertion', $html);
+        $this->assertStringContainsString('/link-insertion', $html);
+        $this->assertStringNotContainsString('/de/link-insertion', $html);
     }
 }

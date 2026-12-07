@@ -146,8 +146,8 @@ class CuratedBlogCatalog
     }
 
     /**
-     * Point hardcoded /blog/{catalog-slug} links at the live pillar slug.
-     * After uniquify the catalog URL may belong to a custom post.
+     * Point hardcoded /blog/{catalog-slug} links at the live pillar slug
+     * with that translation's locale prefix.
      */
     public static function rewriteCatalogLinks(?string $html): string
     {
@@ -156,6 +156,13 @@ class CuratedBlogCatalog
             return $html;
         }
 
+        $html = self::rewritePillarSlugs($html);
+
+        return self::prefixLocalizedBlogHrefs($html);
+    }
+
+    private static function rewritePillarSlugs(string $html): string
+    {
         try {
             if (! Schema::hasTable('blogs') || ! Schema::hasColumn('blogs', 'curated_key')) {
                 return $html;
@@ -176,9 +183,14 @@ class CuratedBlogCatalog
                 if ($catalog === '') {
                     continue;
                 }
-                $live = $pillar->displayTranslation($locale, 'en')?->slug ?: $pillar->slug;
+                $translation = $pillar->displayTranslation($locale, 'en');
+                $live = $translation?->slug ?: $pillar->slug;
+                $liveLocale = $translation?->locale ?: $locale;
                 if (is_string($live) && $live !== '' && strcasecmp($live, $catalog) !== 0) {
-                    $map[$catalog] = $live;
+                    $map[$catalog] = [
+                        'slug' => $live,
+                        'locale' => is_string($liveLocale) && $liveLocale !== '' ? $liveLocale : 'en',
+                    ];
                 }
             }
         } catch (\Throwable) {
@@ -225,15 +237,105 @@ class CuratedBlogCatalog
                 }
 
                 $catalog = $matches[4];
-                $public = $map[$catalog] ?? $catalog;
-                foreach ($map as $fromSlug => $toSlug) {
+                $target = $map[$catalog] ?? null;
+                foreach ($map as $fromSlug => $to) {
                     if (strcasecmp((string) $fromSlug, $catalog) === 0) {
-                        $public = (string) $toSlug;
+                        $target = $to;
                         break;
                     }
                 }
+                if (! is_array($target)) {
+                    return $matches[0];
+                }
 
-                return $matches[1].$matches[2].$matches[3].$public.($matches[5] ?? '');
+                $public = (string) ($target['slug'] ?? $catalog);
+                $liveLocale = (string) ($target['locale'] ?? 'en');
+                $prefix = '';
+                if (class_exists(PublicI18n::class) && method_exists(PublicI18n::class, 'isPrefixed')
+                    && PublicI18n::isPrefixed($liveLocale)) {
+                    $prefix = '/'.$liveLocale;
+                }
+
+                return $matches[1].$prefix.$matches[3].$public.($matches[5] ?? '');
+            },
+            $html
+        );
+
+        return is_string($rewritten) ? $rewritten : $html;
+    }
+
+    /**
+     * /blog/{localised-slug} without a locale prefix 301s. Prefix with the
+     * translation's own locale so related/in-content links are one hop.
+     */
+    private static function prefixLocalizedBlogHrefs(string $html): string
+    {
+        try {
+            if (! Schema::hasTable('blog_translations')) {
+                return $html;
+            }
+
+            $rows = \App\Models\BlogTranslation::query()
+                ->where('is_published', true)
+                ->where('locale', '!=', 'en')
+                ->get(['slug', 'locale']);
+        } catch (\Throwable) {
+            return $html;
+        }
+
+        $slugLocales = [];
+        foreach ($rows as $row) {
+            $slug = strtolower(trim((string) $row->slug));
+            $locale = strtolower(trim((string) $row->locale));
+            if ($slug === '' || $locale === '' || $locale === 'en') {
+                continue;
+            }
+            if (class_exists(PublicI18n::class) && method_exists(PublicI18n::class, 'isPrefixed')
+                && ! PublicI18n::isPrefixed($locale)) {
+                continue;
+            }
+            $slugLocales[$slug] = $locale;
+        }
+        if ($slugLocales === []) {
+            return $html;
+        }
+
+        $prefixed = (class_exists(PublicI18n::class) && method_exists(PublicI18n::class, 'prefixed'))
+            ? PublicI18n::prefixed()
+            : [];
+        $localeAlt = implode('|', array_map(
+            static fn (string $locale): string => preg_quote($locale, '~'),
+            $prefixed
+        ));
+        if ($localeAlt === '') {
+            return $html;
+        }
+
+        $from = [];
+        foreach (array_keys($slugLocales) as $slug) {
+            $from[] = preg_quote($slug, '~');
+        }
+
+        $rewritten = preg_replace_callback(
+            '~(?<![:\w.-])((?:https?://[^"\'\s>]+)?)(?!/(?:'.$localeAlt.'))(/blog/)('.implode('|', $from).')(/)?(?=["\'?#\s>]|$)~i',
+            static function (array $matches) use ($slugLocales): string {
+                $absolute = $matches[1];
+                if ($absolute !== '') {
+                    $appHost = parse_url((string) config('app.url'), PHP_URL_HOST);
+                    $linkHost = parse_url($absolute, PHP_URL_HOST);
+                    if (! is_string($appHost) || $appHost === ''
+                        || ! is_string($linkHost) || strcasecmp($appHost, $linkHost) !== 0) {
+                        return $matches[0];
+                    }
+                }
+
+                $slug = strtolower((string) $matches[3]);
+                $locale = $slugLocales[$slug] ?? null;
+                if (! is_string($locale) || $locale === '') {
+                    return $matches[0];
+                }
+
+                return $matches[1].'/'.$locale.$matches[2].$matches[3].($matches[4] ?? '');
             },
             $html
         );
