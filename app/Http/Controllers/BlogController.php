@@ -203,20 +203,17 @@ class BlogController extends Controller
                 ->firstOrFail();
         }
 
-        // /blog/{de-slug} must 301 onto /de/blog/{de-slug}, not the English twin.
+        // Listed unprefixed DE/FR/NL pillar slugs 301 onto the locale prefix.
+        // Other bilingual slugs still resolve to the English catalog URL.
         $catalogLocale = Blog::catalogLocale($requestedLocale);
-        if (
-            $translation
-            && $blog
-            && $catalogLocale === $fallbackLocale
-            && $translation->locale !== $fallbackLocale
-            && is_string($translation->slug)
-            && $translation->slug === $slug
-        ) {
-            $target = $blog->canonicalUrl($translation->locale, $fallbackLocale);
-            $query = $request->getQueryString();
+        if ($catalogLocale === $fallbackLocale && class_exists(ThinBlogRedirects::class)
+            && method_exists(ThinBlogRedirects::class, 'localePrefixedSlugRedirect')) {
+            $prefixed = ThinBlogRedirects::localePrefixedSlugRedirect($slug);
+            if (is_string($prefixed) && $prefixed !== '') {
+                $query = $request->getQueryString();
 
-            return redirect($query ? $target.'?'.$query : $target, 301);
+                return redirect($query ? $prefixed.'?'.$query : $prefixed, 301);
+            }
         }
 
         $display = $blog->displayTranslation($requestedLocale, $fallbackLocale);

@@ -27,6 +27,45 @@ class ThinBlogRedirects
     }
 
     /**
+     * Unprefixed /blog/{slug} URLs that must 301 onto /{locale}/blog/{slug}
+     * instead of the English twin.
+     *
+     * @return array<string, string> slug => locale
+     */
+    public static function localePrefixedSlugs(): array
+    {
+        return [
+            'linkaufbau-strategien' => 'de',
+            'was-ist-ein-gastbeitrag' => 'de',
+            'was-sind-backlinks' => 'de',
+            'dofollow-vs-nofollow-ankertext' => 'de',
+            'guide-netlinking' => 'fr',
+            'guide-guest-posting' => 'fr',
+            'articles-sponsorises-guide' => 'fr',
+            'comment-obtenir-des-backlinks' => 'fr',
+            'linkbuilding-gids' => 'nl',
+            'gastbloggen-gids' => 'nl',
+            'gesponsorde-posts-gids' => 'nl',
+            'hoe-krijg-je-backlinks' => 'nl',
+        ];
+    }
+
+    public static function localePrefixedSlugRedirect(string $slug): ?string
+    {
+        $slug = strtolower(trim($slug));
+        $locale = self::localePrefixedSlugs()[$slug] ?? null;
+        if ($locale === null) {
+            return null;
+        }
+
+        if (class_exists(PublicI18n::class) && method_exists(PublicI18n::class, 'urlForLocale')) {
+            return PublicI18n::urlForLocale('blog/'.$slug, $locale);
+        }
+
+        return '/'.$locale.'/blog/'.$slug;
+    }
+
+    /**
      * @return list<string>
      */
     public static function legacySlugs(): array
