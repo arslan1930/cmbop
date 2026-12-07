@@ -8,8 +8,8 @@
         Header set Cache-Control "public, max-age=2592000"
     </FilesMatch>
     SetEnvIf Request_URI "^/build/" ASSET_FINGERPRINTED
-    SetEnvIf Query_String "(^|&)v=" ASSET_FINGERPRINTED
     Header set Cache-Control "public, max-age=31536000, immutable" env=ASSET_FINGERPRINTED
+    Header set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_ASSET_FINGERPRINTED
     <FilesMatch "content-library\.js$">
         Header set Cache-Control "private, no-cache, must-revalidate"
     </FilesMatch>
@@ -74,6 +74,11 @@ LimitRequestBody 67108864
     RewriteRule .* - [E=HTTP_MCP_METHOD:%{HTTP:Mcp-Method}]
     RewriteCond %{HTTP:Mcp-Name} .
     RewriteRule .* - [E=HTTP_MCP_NAME:%{HTTP:Mcp-Name}]
+
+    # SetEnvIf cannot see query strings (Request_URI excludes them; Query_String
+    # is not a SetEnvIf attribute). Mark ?v= assets before the front controller.
+    RewriteCond %{QUERY_STRING} (^|&)v=
+    RewriteRule \.(css|js|png|jpe?g|gif|svg|webp|avif|woff2?|ttf|otf|ico)$ - [E=ASSET_FINGERPRINTED:1]
 
     # Do not 301 POST/PUT/PATCH — browsers drop the body (a 5 MB .docx vanishes).
     RewriteCond %{REQUEST_METHOD} GET
