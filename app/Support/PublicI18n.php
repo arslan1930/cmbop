@@ -807,6 +807,16 @@ class PublicI18n
             ? self::moneyLanderLocales($first)
             : [];
         if ($moneyLocales !== []) {
+            if (class_exists(LocaleIndexability::class)
+                && method_exists(LocaleIndexability::class, 'consolidatesToGerman')) {
+                try {
+                    if (LocaleIndexability::consolidatesToGerman($targetLocale, $first)) {
+                        $targetLocale = 'de';
+                    }
+                } catch (\Throwable) {
+                }
+            }
+
             if (method_exists(self::class, 'moneyLanderUrl')) {
                 $moneyUrl = self::moneyLanderUrl($first, $targetLocale);
                 if (is_string($moneyUrl) && $moneyUrl !== '') {
