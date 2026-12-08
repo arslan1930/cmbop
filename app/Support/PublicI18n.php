@@ -250,7 +250,7 @@ class PublicI18n
                 }
             }
 
-            return array_values(array_unique($locales));
+            return self::filterMoneyLanderLocales($slug, array_values(array_unique($locales)));
         }
 
         if (class_exists(ItalianMoneyLanders::class) && ItalianMoneyLanders::isSlug($slug)) {
@@ -281,7 +281,37 @@ class PublicI18n
             $locales[] = 'nl';
         }
 
-        return array_values(array_unique($locales));
+        return self::filterMoneyLanderLocales($slug, array_values(array_unique($locales)));
+    }
+
+    /**
+     * Drop AT/CH from clusters the owner consolidates onto /de.
+     *
+     * @param  list<string>  $locales
+     * @return list<string>
+     */
+    private static function filterMoneyLanderLocales(string $slug, array $locales): array
+    {
+        if (! class_exists(LocaleIndexability::class)
+            || ! method_exists(LocaleIndexability::class, 'consolidatesToGerman')) {
+            return $locales;
+        }
+
+        $out = [];
+        foreach ($locales as $locale) {
+            if (! is_string($locale) || $locale === '') {
+                continue;
+            }
+            try {
+                if (LocaleIndexability::consolidatesToGerman($locale, $slug)) {
+                    continue;
+                }
+            } catch (\Throwable) {
+            }
+            $out[] = $locale;
+        }
+
+        return array_values(array_unique($out));
     }
 
     public static function moneyLanderXDefault(string $slug): string
@@ -578,8 +608,9 @@ class PublicI18n
     }
 
     /**
-     * Blog page 2+ is a listing chrome duplicate — keep crawlable via rel=next/prev,
-     * but do not index or attach a full hreflang cluster.
+     * Blog page 2+ keeps a self-canonical including ?page=N and rel=prev/next.
+     * It is indexable; it still skips the hreflang cluster so page 1 stays the
+     * language alternate.
      */
     public static function isPaginatedBlogIndex(Request $request): bool
     {
@@ -605,12 +636,6 @@ class PublicI18n
         $first = self::firstPathSegment($request);
         if (in_array($first, ['admin', 'advertiser', 'publisher', 'marketing'], true)) {
             return 'noindex, nofollow';
-        }
-
-        // Paginated blog indexes share the same title/description as page 1.
-        // Posts are already in the sitemap; page 2+ should not join the hreflang cluster.
-        if (method_exists(self::class, 'isPaginatedBlogIndex') && self::isPaginatedBlogIndex($request)) {
-            return 'noindex, follow';
         }
 
         if (class_exists(LocaleIndexability::class) && method_exists(LocaleIndexability::class, 'isThinDuplicate')) {
@@ -723,6 +748,34 @@ class PublicI18n
             : $absolute;
     }
 
+    /**
+     * Public blog index for nav/footer. Locales without a published catalog
+     * (empty noindex shells) point at the English /blog rather than /xx/blog.
+     */
+    public static function blogIndexUrl(?string $locale = null): string
+    {
+        $locale = $locale ?? App::getLocale();
+        $default = self::default();
+        $catalog = class_exists(Blog::class) && method_exists(Blog::class, 'catalogLocale')
+            ? Blog::catalogLocale($locale)
+            : $locale;
+
+        if ($catalog === $default) {
+            return self::urlForLocale('blog', $default);
+        }
+
+        if (class_exists(LocaleIndexability::class) && method_exists(LocaleIndexability::class, 'isIndexable')) {
+            try {
+                if (LocaleIndexability::isIndexable($locale, 'blog')) {
+                    return self::urlForLocale('blog', $locale);
+                }
+            } catch (\Throwable) {
+            }
+        }
+
+        return self::urlForLocale('blog', $default);
+    }
+
     public static function switchUrl(Request $request, string $targetLocale): string
     {
         $path = self::pathWithoutLocale($request);
@@ -754,6 +807,16 @@ class PublicI18n
             ? self::moneyLanderLocales($first)
             : [];
         if ($moneyLocales !== []) {
+            if (class_exists(LocaleIndexability::class)
+                && method_exists(LocaleIndexability::class, 'consolidatesToGerman')) {
+                try {
+                    if (LocaleIndexability::consolidatesToGerman($targetLocale, $first)) {
+                        $targetLocale = 'de';
+                    }
+                } catch (\Throwable) {
+                }
+            }
+
             if (method_exists(self::class, 'moneyLanderUrl')) {
                 $moneyUrl = self::moneyLanderUrl($first, $targetLocale);
                 if (is_string($moneyUrl) && $moneyUrl !== '') {

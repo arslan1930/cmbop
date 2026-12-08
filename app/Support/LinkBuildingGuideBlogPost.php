@@ -33,7 +33,7 @@ class LinkBuildingGuideBlogPost
     public static function payload(): array
     {
         return [
-            'title' => 'Link Building Guide: A Practical SEO Strategy for Building Authority',
+            'title' => 'Build Lasting Authority With a Practical Link Building Plan',
             'slug' => self::SLUG,
             'primary_locale' => 'en',
             'excerpt' => 'A practical link-building strategy: how search engines treat links, which tactics are sustainable, how to measure a campaign, and what to skip.',
@@ -42,8 +42,8 @@ class LinkBuildingGuideBlogPost
             'tags' => ['Link building', 'Backlinks', 'SEO strategy', 'Digital PR', 'Outreach'],
             'status' => 'published',
             'featured_image' => self::FEATURED_STORAGE,
-            'meta_title' => 'Link Building Guide: A Practical SEO Authority Plan',
-            'meta_description' => 'A practical link-building strategy: types of links, content and PR, guest posts, outreach, anchors, measurement, and risky tactics to skip.',
+            'meta_title' => 'Build Authority With Links That Last',
+            'meta_description' => 'Learn how to earn durable backlinks, choose tactics that last, and measure authority so your SEO campaign compounds instead of chasing volume.',
             'faq' => self::faqItems(),
             'translations' => self::translations(),
         ];

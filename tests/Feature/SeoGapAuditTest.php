@@ -111,7 +111,7 @@ class SeoGapAuditTest extends TestCase
 
         $request = request()->create('/blog', 'GET', ['page' => 2]);
         $this->assertTrue(PublicI18n::isPaginatedBlogIndex($request));
-        $this->assertSame('noindex, follow', PublicI18n::robotsContent($request));
+        $this->assertStringStartsWith('index, follow', PublicI18n::robotsContent($request));
         $this->assertSame([], PublicI18n::hreflangTags($request));
     }
 

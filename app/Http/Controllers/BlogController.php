@@ -203,6 +203,19 @@ class BlogController extends Controller
                 ->firstOrFail();
         }
 
+        // Listed unprefixed DE/FR/NL pillar slugs 301 onto the locale prefix.
+        // Other bilingual slugs still resolve to the English catalog URL.
+        $catalogLocale = Blog::catalogLocale($requestedLocale);
+        if ($catalogLocale === $fallbackLocale && class_exists(ThinBlogRedirects::class)
+            && method_exists(ThinBlogRedirects::class, 'localePrefixedSlugRedirect')) {
+            $prefixed = ThinBlogRedirects::localePrefixedSlugRedirect($slug);
+            if (is_string($prefixed) && $prefixed !== '') {
+                $query = $request->getQueryString();
+
+                return redirect($query ? $prefixed.'?'.$query : $prefixed, 301);
+            }
+        }
+
         $display = $blog->displayTranslation($requestedLocale, $fallbackLocale);
         if ($display) {
             $translation = $display;

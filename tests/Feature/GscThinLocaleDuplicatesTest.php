@@ -29,25 +29,25 @@ class GscThinLocaleDuplicatesTest extends TestCase
         ];
     }
 
-    public function test_us_about_canonicals_to_uk_and_is_noindex(): void
+    public function test_us_about_stays_self_canonical_and_is_noindex(): void
     {
         $html = $this->get('/us/about')->assertOk()->getContent();
         $tags = $this->headTags($html);
 
-        $this->assertSame(url('/about'), $tags['canonical']);
+        $this->assertSame(url('/us/about'), $tags['canonical']);
         $this->assertSame('noindex, follow', $tags['robots']);
         $this->assertStringNotContainsString('rel="alternate" hreflang=', $html);
         $this->assertSame('noindex, follow', $this->get('/us/about')->headers->get('X-Robots-Tag'));
     }
 
-    public function test_at_and_ch_about_canonical_to_german_original(): void
+    public function test_at_and_ch_about_stay_self_canonical_and_noindex(): void
     {
         $de = url('/de/ueber-uns');
 
         foreach (['/at/ueber-uns', '/ch/ueber-uns'] as $path) {
             $html = $this->get($path)->assertOk()->getContent();
             $tags = $this->headTags($html);
-            $this->assertSame($de, $tags['canonical'], $path);
+            $this->assertSame(url($path), $tags['canonical'], $path);
             $this->assertSame('noindex, follow', $tags['robots'], $path);
             $this->assertStringNotContainsString('rel="alternate" hreflang=', $html, $path);
         }
@@ -57,14 +57,15 @@ class GscThinLocaleDuplicatesTest extends TestCase
         $this->assertStringStartsWith('index, follow', (string) $german['robots']);
     }
 
-    public function test_portuguese_and_greek_english_bodies_canonical_to_uk(): void
+    public function test_portuguese_and_greek_english_bodies_stay_self_canonical(): void
     {
         $html = $this->get('/pt/sobre-nos')->assertOk()->getContent();
-        $this->assertSame(url('/about'), $this->headTags($html)['canonical']);
+        $this->assertSame(url('/pt/sobre-nos'), $this->headTags($html)['canonical']);
         $this->assertSame('noindex, follow', $this->headTags($html)['robots']);
 
-        $gr = $this->get(LocalizedPublicPath::publicPath('about', 'gr'))->assertOk()->getContent();
-        $this->assertSame(url('/about'), $this->headTags($gr)['canonical']);
+        $grPath = LocalizedPublicPath::publicPath('about', 'gr');
+        $gr = $this->get($grPath)->assertOk()->getContent();
+        $this->assertSame(url($grPath), $this->headTags($gr)['canonical']);
     }
 
     public function test_unique_locale_homes_stay_self_canonical_without_us(): void
@@ -79,7 +80,7 @@ class GscThinLocaleDuplicatesTest extends TestCase
         }
 
         $us = $this->headTags($this->get('/us')->assertOk()->getContent());
-        $this->assertSame(url('/'), $us['canonical']);
+        $this->assertSame(url('/us'), $us['canonical']);
         $this->assertSame('noindex, follow', $us['robots']);
     }
 
@@ -94,12 +95,16 @@ class GscThinLocaleDuplicatesTest extends TestCase
         $at = $this->get('/sitemap-at.xml')->assertOk()->getContent();
         $this->assertStringContainsString('/at</loc>', $at);
         $this->assertStringContainsString('/at/marktplatz', $at);
-        $this->assertStringContainsString('/at/preise', $at);
+        $this->assertStringNotContainsString('/at/preise', $at);
         $this->assertStringNotContainsString('/at/ueber-uns', $at);
         $this->assertStringNotContainsString('/at/kontakt', $at);
         $this->assertStringNotContainsString('hreflang="en-US"', $at);
         if (class_exists(AustrianMoneyLanders::class)) {
             foreach (AustrianMoneyLanders::slugs() as $slug) {
+                if (LocaleIndexability::consolidatesToGerman('at', $slug)) {
+                    $this->assertStringNotContainsString('/at/'.$slug.'</loc>', $at, $slug);
+                    continue;
+                }
                 $this->assertStringContainsString('/at/'.$slug, $at, $slug);
             }
         }

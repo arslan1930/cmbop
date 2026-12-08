@@ -55,8 +55,14 @@ class LinkBuildingGuidesBlogTest extends TestCase
             $this->assertTrue((bool) $translation->is_published);
             $this->assertSame($payload['meta_title'], $translation->meta_title);
             $this->assertSame($payload['meta_description'], $translation->meta_description);
-            $this->assertGreaterThanOrEqual(50, mb_strlen((string) $translation->meta_title));
-            $this->assertLessThanOrEqual(70, mb_strlen((string) $translation->meta_title));
+            $titleLen = mb_strlen((string) $translation->meta_title);
+            if ($class === LinkBuildingGuideBlogPost::class) {
+                $this->assertLessThanOrEqual(60, $titleLen);
+                $this->assertLessThanOrEqual(60, mb_strlen($payload['meta_title'].' — SEOLinkBuildings'));
+            } else {
+                $this->assertGreaterThanOrEqual(50, $titleLen);
+                $this->assertLessThanOrEqual(70, $titleLen);
+            }
             $this->assertLessThanOrEqual(180, mb_strlen((string) $translation->meta_description));
             $this->assertSame([], $class::faqItems());
             $this->assertSame($class::FEATURED_STORAGE, $blog->featured_image);
@@ -87,7 +93,7 @@ class LinkBuildingGuidesBlogTest extends TestCase
             HowToGetBacklinksBlogPost::SLUG => 'How to Get Backlinks: A Practical Guide to Earning High-Quality Links',
             GuestPostingGuideBlogPost::SLUG => 'Guest Posting: A Complete Guide to Guest Blogging for SEO',
             SponsoredPostGuideBlogPost::SLUG => 'Sponsored Posts: What They Are, How They Work and What Advertisers Should Know',
-            LinkBuildingGuideBlogPost::SLUG => 'Link Building Guide: A Practical SEO Strategy for Building Authority',
+            LinkBuildingGuideBlogPost::SLUG => 'Build Lasting Authority With a Practical Link Building Plan',
         ];
 
         foreach ($this->postClasses() as $class) {

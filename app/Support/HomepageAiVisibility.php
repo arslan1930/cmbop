@@ -183,7 +183,6 @@ class HomepageAiVisibility
     public static function websiteSchema(): array
     {
         $home = function_exists('localized_url') ? localized_url('/') : url('/');
-        $marketplace = function_exists('localized_url') ? localized_url('marketplace') : url('/marketplace');
         $orgId = class_exists(BrandOrganization::class) ? BrandOrganization::organizationId() : rtrim((string) url('/'), '/').'/#organization';
         $siteId = class_exists(BrandOrganization::class) ? BrandOrganization::websiteId() : rtrim((string) url('/'), '/').'/#website';
 
@@ -195,14 +194,6 @@ class HomepageAiVisibility
             'url' => $home,
             'inLanguage' => class_exists(PublicI18n::class) ? PublicI18n::htmlLang() : 'en-GB',
             'publisher' => ['@id' => $orgId],
-            'potentialAction' => [
-                '@type' => 'SearchAction',
-                'target' => [
-                    '@type' => 'EntryPoint',
-                    'urlTemplate' => $marketplace.'?search={search_term_string}',
-                ],
-                'query-input' => 'required name=search_term_string',
-            ],
             'hasPart' => [
                 [
                     '@type' => 'AboutPage',

@@ -6,6 +6,7 @@ use App\Support\AustrianMoneyLanders;
 use App\Support\CommercialPageCluster;
 use App\Support\GermanMoneyLanders;
 use App\Support\ItalianMoneyLanders;
+use App\Support\LocaleIndexability;
 use App\Support\PublicI18n;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -20,6 +21,10 @@ class AustrianMoneyLanderTest extends TestCase
         foreach (AustrianMoneyLanders::slugs() as $slug) {
             $page = AustrianMoneyLanders::find($slug);
             $this->assertNotNull($page, $slug);
+
+            if (LocaleIndexability::consolidatesToGerman('at', $slug)) {
+                continue;
+            }
 
             $html = $this->get('/at/'.$slug)
                 ->assertOk()
@@ -114,10 +119,14 @@ class AustrianMoneyLanderTest extends TestCase
     {
         $xml = $this->get('/sitemap-at.xml')->assertOk()->getContent();
         foreach (AustrianMoneyLanders::slugs() as $slug) {
+            if (LocaleIndexability::consolidatesToGerman('at', $slug)) {
+                $this->assertStringNotContainsString('/at/'.$slug.'</loc>', $xml, $slug);
+                continue;
+            }
             $this->assertStringContainsString('/at/'.$slug, $xml, $slug);
         }
         $this->assertStringContainsString('/at/marktplatz', $xml);
-        $this->assertStringContainsString('/at/preise', $xml);
+        $this->assertStringNotContainsString('/at/preise', $xml);
         $this->assertStringNotContainsString('/at/guest-post-kaufen', $xml);
         $this->assertStringNotContainsString('/at/preisliste', $xml);
         $this->assertStringNotContainsString('/at/linkaufbau', $xml);
@@ -152,8 +161,8 @@ class AustrianMoneyLanderTest extends TestCase
         $shared = Request::create('/at/digital-pr', 'GET');
         $this->assertSame(url('/it/digital-pr'), PublicI18n::switchUrl($shared, 'it'));
         $this->assertSame(url('/de/digital-pr'), PublicI18n::switchUrl($shared, 'de'));
-        $this->assertSame(url('/at/digital-pr'), PublicI18n::switchUrl($shared, 'at'));
-        $this->assertSame(url('/ch/digital-pr'), PublicI18n::switchUrl($shared, 'ch'));
+        $this->assertSame(url('/de/digital-pr'), PublicI18n::switchUrl($shared, 'at'));
+        $this->assertSame(url('/de/digital-pr'), PublicI18n::switchUrl($shared, 'ch'));
         $this->assertSame(url('/es/digital-pr'), PublicI18n::switchUrl($shared, 'es'));
         $this->assertSame(url('/fr/digital-pr'), PublicI18n::switchUrl($shared, 'fr'));
     }
@@ -177,9 +186,11 @@ class AustrianMoneyLanderTest extends TestCase
     {
         $this->assertSame(['de'], GermanMoneyLanders::copyRedirectLocales());
         $this->assertSame(['at'], AustrianMoneyLanders::copyRedirectLocales());
-        foreach (['it', 'de', 'at', 'pt', 'ro', 'dk', 'se', 'no', 'bg', 'hu', 'ee', 'pl'] as $code) {
+        foreach (['it', 'de', 'pt', 'ro', 'dk', 'se', 'no', 'bg', 'hu', 'ee', 'pl'] as $code) {
             $this->assertContains($code, PublicI18n::moneyLanderLocales('digital-pr'));
         }
+        $this->assertNotContains('at', PublicI18n::moneyLanderLocales('digital-pr'));
+        $this->assertNotContains('ch', PublicI18n::moneyLanderLocales('digital-pr'));
         $this->assertSame('it', PublicI18n::moneyLanderXDefault('digital-pr'));
         $this->assertContains('de', PublicI18n::moneyLanderLocales('gastbeitrag-kaufen'));
         $this->assertContains('at', PublicI18n::moneyLanderLocales('gastbeitrag-kaufen'));

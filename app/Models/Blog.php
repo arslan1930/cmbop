@@ -259,8 +259,14 @@ class Blog extends Model
         if (! is_string($locale) || $locale === '') {
             $locale = function_exists('public_locale') ? public_locale() : 'en';
         }
+        $locale = self::catalogLocale($locale);
+        $slug = (string) ($this->getAttribute('slug') ?: $this->slug);
 
-        return $this->canonicalUrl(self::catalogLocale($locale), 'en');
+        if ($slug !== '' && class_exists(PublicI18n::class) && method_exists(PublicI18n::class, 'urlForLocale')) {
+            return PublicI18n::urlForLocale('blog/'.$slug, $locale);
+        }
+
+        return $this->canonicalUrl($locale, 'en');
     }
 
     /**

@@ -105,14 +105,14 @@ class GscIndexingFixesTest extends TestCase
 
         $this->get('/at/kontakt')
             ->assertOk()
-            ->assertSee('rel="canonical" href="'.url('/de/kontakt').'"', false)
+            ->assertSee('rel="canonical" href="'.url('/at/kontakt').'"', false)
             ->assertDontSee('rel="alternate" hreflang=', false);
         $this->get('/ch/kontakt')
             ->assertOk()
-            ->assertSee('rel="canonical" href="'.url('/de/kontakt').'"', false);
+            ->assertSee('rel="canonical" href="'.url('/ch/kontakt').'"', false);
         $this->get('/us/contact')
             ->assertOk()
-            ->assertSee('rel="canonical" href="'.url('/contact').'"', false);
+            ->assertSee('rel="canonical" href="'.url('/us/contact').'"', false);
     }
 
     public function test_robots_allows_auth_pages_and_disk_copy_matches(): void
@@ -173,7 +173,7 @@ class GscIndexingFixesTest extends TestCase
             '#<loc>[^<]*sitemap-en.xml</loc>\s*<lastmod>#',
             $index
         );
-        $this->assertDoesNotMatchRegularExpression(
+        $this->assertMatchesRegularExpression(
             '#<loc>[^<]*sitemap-pl.xml</loc>\s*<lastmod>#',
             $index
         );

@@ -21,7 +21,7 @@
             'search' => trim((string) ($catalogSearch ?? request('search', ''))),
         ], static fn ($value) => $value !== null && $value !== '');
         $guestHref = localized_url('marketplace').($marketQuery !== [] ? '?'.http_build_query($marketQuery) : '');
-        $liHref = localized_url('link-insertion');
+        $liHref = url('/link-insertion');
     }
 @endphp
 <nav class="catalog-product-tabs" aria-label="{{ __('messages.catalog_tab_aria') }}">

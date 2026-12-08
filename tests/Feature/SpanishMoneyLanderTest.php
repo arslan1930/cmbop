@@ -150,7 +150,7 @@ class SpanishMoneyLanderTest extends TestCase
         $this->assertSame(url('/it/digital-pr'), PublicI18n::switchUrl($shared, 'it'));
         $this->assertSame(url('/de/digital-pr'), PublicI18n::switchUrl($shared, 'de'));
         $this->assertSame(url('/es/digital-pr'), PublicI18n::switchUrl($shared, 'es'));
-        $this->assertSame(url('/ch/digital-pr'), PublicI18n::switchUrl($shared, 'ch'));
+        $this->assertSame(url('/de/digital-pr'), PublicI18n::switchUrl($shared, 'ch'));
         $this->assertSame(url('/fr/digital-pr'), PublicI18n::switchUrl($shared, 'fr'));
     }
 
@@ -169,9 +169,11 @@ class SpanishMoneyLanderTest extends TestCase
         $this->assertContains('es', PublicI18n::moneyLanderLocales('comprar-guest-post'));
         $this->assertContains('pt', PublicI18n::moneyLanderLocales('comprar-guest-post'));
         $this->assertSame('pt', PublicI18n::moneyLanderXDefault('comprar-guest-post'));
-        foreach (['it', 'de', 'at', 'pt', 'ro', 'dk', 'se', 'no', 'bg', 'hu', 'ee', 'pl'] as $code) {
+        foreach (['it', 'de', 'pt', 'ro', 'dk', 'se', 'no', 'bg', 'hu', 'ee', 'pl'] as $code) {
             $this->assertContains($code, PublicI18n::moneyLanderLocales('digital-pr'));
         }
+        $this->assertNotContains('at', PublicI18n::moneyLanderLocales('digital-pr'));
+        $this->assertNotContains('ch', PublicI18n::moneyLanderLocales('digital-pr'));
         $this->assertSame('it', PublicI18n::moneyLanderXDefault('digital-pr'));
     }
 

@@ -83,14 +83,16 @@ class SeoGscFixesTest extends TestCase
             }
         }
 
-        $html = $this->get(LocalizedPublicPath::publicPath('privacy-policy', 'bg'))->assertOk()->getContent();
+        $bgPrivacy = LocalizedPublicPath::publicPath('privacy-policy', 'bg');
+        $html = $this->get($bgPrivacy)->assertOk()->getContent();
         $this->assertStringContainsString('name="robots" content="noindex, follow"', $html);
-        $this->assertStringContainsString('rel="canonical" href="'.url('/privacy-policy').'"', $html);
+        $this->assertStringContainsString('rel="canonical" href="'.url($bgPrivacy).'"', $html);
         $this->assertStringNotContainsString('rel="alternate" hreflang=', $html);
 
-        $grMarket = $this->get(LocalizedPublicPath::publicPath('marketplace', 'gr'))->assertOk()->getContent();
+        $grMarketPath = LocalizedPublicPath::publicPath('marketplace', 'gr');
+        $grMarket = $this->get($grMarketPath)->assertOk()->getContent();
         $this->assertStringContainsString('name="robots" content="noindex, follow"', $grMarket);
-        $this->assertStringContainsString('rel="canonical" href="'.url('/marketplace').'"', $grMarket);
+        $this->assertStringContainsString('rel="canonical" href="'.url($grMarketPath).'"', $grMarket);
     }
 
     public function test_empty_us_sitemap_is_omitted_from_the_index_and_pl_is_not(): void
