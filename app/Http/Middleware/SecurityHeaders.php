@@ -24,7 +24,7 @@ class SecurityHeaders
             // TheWebLink verified-badge: widget.js from theweblink.vercel.app; fetch /api/widget + /api/widget/track
             "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.quilljs.com https://code.jquery.com https://js.stripe.com https://embed.tawk.to https://*.tawk.to https://theweblink.vercel.app",
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.quilljs.com https://fonts.googleapis.com https://*.tawk.to",
-            "img-src 'self' data: blob: https: https://francesaas.fr https://findstack.com https://productwatch.io https://auraplusplus.com",
+            "img-src 'self' data: blob: https: https://francesaas.fr https://findstack.com https://productwatch.io https://auraplusplus.com https://postyourstartup.com",
             "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://*.tawk.to",
             "connect-src 'self' https://js.stripe.com https://api.stripe.com https://m.stripe.com https://m.stripe.network https://q.stripe.com https://embed.tawk.to https://*.tawk.to wss://*.tawk.to https://theweblink.vercel.app",
             "frame-src 'self' about: https://js.stripe.com https://hooks.stripe.com https://tawk.to https://*.tawk.to https://embed.tawk.to",
