@@ -200,6 +200,11 @@
                 <span class="slb-footer-francesaas d-inline-flex align-items-center">
                     <a href="https://francesaas.fr/saas/seolinkbuildings?utm_source=site-editeur&amp;utm_medium=referral&amp;utm_campaign=badges-partenaires&amp;utm_content=svg" target="_blank" rel="noopener" title="Profil du SaaS SEOLinkBuildings sur FranceSaaS.fr"><img src="https://francesaas.fr/badge-francesaas.svg" alt="Badge FranceSaaS" width="200" height="44" style="height:auto;"></a>
                 </span>
+                <div class="slb-footer-postyourstartup d-inline-flex align-items-center justify-content-center">
+<a href="https://postyourstartup.com/startup/seolinkbuildings?ref=badge" target="_blank">
+  <img src="https://postyourstartup.com/api/badge/seolinkbuildings?theme=light" alt="Featured on PostYourStartup" width="212" height="55" />
+</a>
+                </div>
                 @include('partials.payment-trust', ['compact' => true])
             </div>
         </div>
@@ -244,6 +249,31 @@
             height: 32px !important;
             max-height: 32px;
             object-fit: contain;
+        }
+        .slb-footer-postyourstartup {
+            max-width: 100%;
+            line-height: 0;
+            flex: 0 0 auto;
+            align-self: flex-end;
+        }
+        .slb-footer-postyourstartup a {
+            display: inline-flex;
+            align-items: center;
+            line-height: 0;
+        }
+        .slb-footer-postyourstartup img {
+            display: block;
+            width: auto;
+            height: 32px !important;
+            max-height: 32px;
+            object-fit: contain;
+        }
+        @media (max-width: 991.98px) {
+            .slb-footer-postyourstartup {
+                width: 100%;
+                justify-content: center;
+                align-self: center;
+            }
         }
     </style>
 @endonce
