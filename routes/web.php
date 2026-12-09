@@ -1769,6 +1769,10 @@ Route::middleware(['auth', 'verified', RedirectMarketingFromAdmin::class, RoleMi
         Route::get('/finance/ledger/export', [AdminFinanceController::class, 'ledgerExport'])->name('finance.ledger.export');
         Route::get('/finance/users/{user}', [AdminFinanceController::class, 'user'])->name('finance.user');
         Route::post('/finance/wallets/{wallet}/clear-debt', [AdminFinanceController::class, 'clearDebt'])->name('finance.wallets.clear-debt');
+        Route::post('/finance/wallets/{wallet}/manual-credit', [AdminFinanceController::class, 'manualCredit'])
+            ->middleware('throttle:12,1')
+            ->name('finance.wallets.manual-credit')
+            ->whereNumber('wallet');
 
         Route::get('/deposits', [AdminDepositController::class, 'index'])->name('deposits');
         Route::get('/deposits/export', [AdminDepositController::class, 'export'])->name('deposits.export');

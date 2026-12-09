@@ -14,6 +14,7 @@ use App\Models\Role;
 use App\Models\Site;
 use App\Models\SiteClaim;
 use App\Models\User;
+use App\Models\Wallet;
 use App\Models\Withdrawal;
 use App\Services\Billing\WithdrawalPayoutStatementService;
 use App\Services\Orders\AdminOrderStatusOverride;
@@ -554,6 +555,51 @@ class InAppNotificationService
                     'amount' => (float) $deposit->amount,
                     'reference_code' => $deposit->reference_code,
                     'payment_method' => $deposit->payment_method,
+                ],
+            ]
+        );
+    }
+
+    /**
+     * Admin added cash to a wallet. $userDescription is already the
+     * user-facing note (or the platform fallback) — never the admin reason.
+     */
+    public function notifyManualWalletCredit(User $user, Wallet $wallet, float $amount, string $userDescription): void
+    {
+        if (! $user->id || $amount <= 0) {
+            return;
+        }
+
+        $formatted = '€'.number_format(round($amount, 2), 2);
+        $note = trim($userDescription);
+        $message = $note !== ''
+            ? "Funds added to your wallet: {$formatted} — {$note}"
+            : "Funds added to your wallet: {$formatted}";
+
+        $publisherRoleId = Wallet::publisherRoleId();
+        $isPublisher = $publisherRoleId !== null && (int) $wallet->role_id === (int) $publisherRoleId;
+
+        $this->notify(
+            $user,
+            self::TYPE_PAYMENT_RECEIVED,
+            'Funds added to your wallet',
+            $message,
+            [
+                'category' => self::CATEGORY_PAYMENTS,
+                'icon' => 'wallet',
+                'priority' => InAppNotification::PRIORITY_HIGH,
+                'related' => $wallet,
+                'audience' => $isPublisher
+                    ? InAppNotification::AUDIENCE_PUBLISHER
+                    : InAppNotification::AUDIENCE_ADVERTISER,
+                'action_label' => 'View balance',
+                'action_url' => $isPublisher
+                    ? route('publisher.balance', [], false)
+                    : route('advertiser.add-funds', [], false),
+                'meta' => [
+                    'amount' => round($amount, 2),
+                    'wallet_id' => $wallet->id,
+                    'kind' => 'manual_credit',
                 ],
             ]
         );

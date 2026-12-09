@@ -673,6 +673,7 @@ class WalletOverviewService
             WalletTransaction::TYPE_REFUND => 'fa-undo',
             WalletTransaction::TYPE_WITHDRAWAL => 'fa-arrow-up',
             WalletTransaction::TYPE_ADJUSTMENT => 'fa-sliders-h',
+            WalletTransaction::TYPE_MANUAL_CREDIT => 'fa-plus-circle',
             WalletTransaction::TYPE_TRANSFER_OUT => 'fa-exchange-alt',
             WalletTransaction::TYPE_TRANSFER_IN => 'fa-exchange-alt',
             WalletTransaction::TYPE_ROLE_MOVE_OUT => 'fa-exchange-alt',

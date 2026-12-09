@@ -9,6 +9,7 @@ use App\Models\WalletTransaction;
 use App\Services\ActivityLogger;
 use App\Services\Admin\FinanceOverviewService;
 use App\Services\Orders\OrderClawbackService;
+use App\Services\Wallet\ManualWalletCreditService;
 use App\Services\Wallet\WalletLedgerService;
 use App\Support\UserFacingError;
 use Carbon\Carbon;
@@ -19,6 +20,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -337,7 +339,11 @@ class FinanceController extends Controller
     {
         $dossier = $this->finance->userDossier($user);
 
-        return view('admin.finance-user', ['dossier' => $dossier]);
+        return view('admin.finance-user', [
+            'dossier' => $dossier,
+            'creditWallets' => $this->creditWalletsFor($user),
+            'idempotencyKey' => (string) Str::uuid(),
+        ]);
     }
 
     /**
@@ -398,6 +404,82 @@ class FinanceController extends Controller
     }
 
     /**
+     * Add cash to a user's wallet from the admin dossier.
+     */
+    public function manualCredit(Request $request, Wallet $wallet, ManualWalletCreditService $credits)
+    {
+        $data = $request->validate([
+            'amount' => ['required', 'numeric', 'gt:0', 'lte:'.ManualWalletCreditService::MAX_AMOUNT],
+            'reason' => ['required', 'string', 'min:5', 'max:500'],
+            'user_note' => ['nullable', 'string', 'max:255'],
+            'idempotency_key' => ['required', 'string', 'min:8', 'max:64'],
+        ]);
+
+        try {
+            $result = $credits->credit(
+                $wallet,
+                $request->user(),
+                (float) $data['amount'],
+                $data['reason'],
+                $data['user_note'] ?? null,
+                $data['idempotency_key']
+            );
+
+            if (! $result['replayed']) {
+                ActivityLogger::tryLog(
+                    'finance.manual_credit',
+                    ($request->user()?->name ?? 'Admin').' added €'.number_format($result['amount'], 2).' to wallet #'.$wallet->id.' (manual credit)',
+                    $wallet,
+                    [
+                        'amount' => $result['amount'],
+                        'wallet_id' => $wallet->id,
+                        'user_id' => $wallet->user_id,
+                        'reason' => $data['reason'],
+                        'user_note' => $result['user_description'],
+                        'transaction_id' => $result['transaction']->id,
+                    ],
+                    'Wallet #'.$wallet->id
+                );
+            }
+
+            $message = $result['replayed']
+                ? 'This credit was already applied. The wallet was not changed again.'
+                : 'Added €'.number_format($result['amount'], 2).' to the wallet.';
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => $message,
+                    'amount' => $result['amount'],
+                    'replayed' => $result['replayed'],
+                ]);
+            }
+
+            return back()->with($result['replayed'] ? 'info' : 'success', $message);
+        } catch (ValidationException $e) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => collect($e->errors())->flatten()->first() ?? 'Unable to add funds.',
+                    'errors' => $e->errors(),
+                ], 422);
+            }
+
+            return back()->withErrors($e->errors())->withInput();
+        } catch (\Throwable $e) {
+            $message = UserFacingError::message($e, 'Unable to add funds. Please try again.');
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $message,
+                ], 500);
+            }
+
+            return back()->with('error', $message)->withInput();
+        }
+    }
+
+    /**
      * Period summary CSV for accounting.
      */
     public function export(Request $request): StreamedResponse
@@ -453,6 +535,7 @@ class FinanceController extends Controller
             WalletTransaction::TYPE_REFUND,
             WalletTransaction::TYPE_WITHDRAWAL,
             WalletTransaction::TYPE_ADJUSTMENT,
+            WalletTransaction::TYPE_MANUAL_CREDIT,
             WalletTransaction::TYPE_TRANSFER_OUT,
             WalletTransaction::TYPE_TRANSFER_IN,
             WalletTransaction::TYPE_ROLE_MOVE_OUT,
@@ -687,6 +770,33 @@ class FinanceController extends Controller
                 'date_to' => 'nullable|date|after_or_equal:date_from',
             ]
         )->validate();
+    }
+
+    /**
+     * Advertiser/main wallet first so the manual-credit form defaults there.
+     *
+     * @return Collection<int, Wallet>
+     */
+    private function creditWalletsFor(User $user)
+    {
+        if (! Wallet::tableAvailable()) {
+            return collect();
+        }
+
+        $query = Wallet::query()->where('user_id', $user->id);
+        $advertiserRoleId = Wallet::advertiserRoleId();
+        if ($advertiserRoleId) {
+            $query->orderByRaw('CASE WHEN role_id = ? THEN 0 ELSE 1 END', [$advertiserRoleId]);
+        }
+        try {
+            if (Schema::hasColumn('wallets', 'currency')) {
+                $query->orderByRaw("CASE WHEN currency = 'EUR' THEN 0 ELSE 1 END");
+            }
+        } catch (\Throwable) {
+            // Leftover Hostinger: still list whatever wallets exist.
+        }
+
+        return $query->orderBy('id')->get();
     }
 
     private function walletTransactionsAvailable(): bool

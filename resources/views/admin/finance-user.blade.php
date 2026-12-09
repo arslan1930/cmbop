@@ -7,6 +7,21 @@
     $euro = fn ($n) => '€'.number_format((float) $n, 2);
     $adv = $dossier['advertiser_wallet'];
     $pub = $dossier['publisher_wallet'];
+    $creditWallets = $creditWallets ?? collect();
+    $defaultCreditWallet = $creditWallets->first();
+    $advertiserRoleId = \App\Models\Wallet::advertiserRoleId();
+    $publisherRoleId = \App\Models\Wallet::publisherRoleId();
+    $walletRoleLabel = function ($wallet) use ($advertiserRoleId, $publisherRoleId) {
+        $roleId = (int) ($wallet->role_id ?? 0);
+        if ($advertiserRoleId && $roleId === (int) $advertiserRoleId) {
+            return 'Advertiser';
+        }
+        if ($publisherRoleId && $roleId === (int) $publisherRoleId) {
+            return 'Publisher';
+        }
+
+        return 'Wallet';
+    };
     $paidOrdersCount = (int) ($t['paid_orders_count'] ?? 0);
     $paidGmv = (float) ($t['current_paid_gmv'] ?? $t['gmv_as_advertiser'] ?? 0);
     $isRepeatBuyer = $paidOrdersCount > 1;
@@ -150,6 +165,79 @@
         </div>
     </div>
 
+    <div class="card border-0 shadow-sm mb-3" id="manual-credit">
+        <div class="card-header bg-white fw-semibold">Add funds manually</div>
+        <div class="card-body">
+            @if($defaultCreditWallet)
+                <form method="POST"
+                      action="{{ route('admin.finance.wallets.manual-credit', $defaultCreditWallet) }}"
+                      id="adminManualCreditForm"
+                      data-user-name="{{ $u->name }}"
+                      data-user-email="{{ $u->email }}">
+                    @csrf
+                    <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', $idempotencyKey ?? '') }}">
+                    <div class="row g-3 align-items-end">
+                        @if($creditWallets->count() > 1)
+                            <div class="col-md-4">
+                                <label class="form-label small text-muted mb-1" for="manualCreditWallet">Wallet</label>
+                                <select id="manualCreditWallet" class="form-select form-select-sm">
+                                    @foreach($creditWallets as $creditWallet)
+                                        <option value="{{ $creditWallet->id }}"
+                                                data-action="{{ route('admin.finance.wallets.manual-credit', $creditWallet) }}"
+                                                @selected((int) old('wallet_id', $defaultCreditWallet->id) === (int) $creditWallet->id)>
+                                            {{ $walletRoleLabel($creditWallet) }}
+                                            · {{ strtoupper((string) ($creditWallet->currency ?: 'EUR')) }}
+                                            · {{ $euro($creditWallet->balance) }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        @else
+                            <div class="col-md-4">
+                                <div class="form-label small text-muted mb-1">Wallet</div>
+                                <div class="small">
+                                    {{ $walletRoleLabel($defaultCreditWallet) }}
+                                    · {{ strtoupper((string) ($defaultCreditWallet->currency ?: 'EUR')) }}
+                                    · {{ $euro($defaultCreditWallet->balance) }}
+                                </div>
+                            </div>
+                        @endif
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted mb-1" for="manualCreditAmount">Amount (EUR)</label>
+                            <input type="number" name="amount" id="manualCreditAmount"
+                                   class="form-control form-control-sm" required
+                                   min="0.01" max="100000" step="0.01"
+                                   value="{{ old('amount') }}"
+                                   placeholder="0.00">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small text-muted mb-1" for="manualCreditUserNote">Note to user</label>
+                            <input type="text" name="user_note" id="manualCreditUserNote"
+                                   class="form-control form-control-sm"
+                                   maxlength="255"
+                                   value="{{ old('user_note') }}"
+                                   placeholder="Refund for order #123 — shown on their ledger">
+                        </div>
+                        <div class="col-md-9">
+                            <label class="form-label small text-muted mb-1" for="manualCreditReason">Internal reason (admin only)</label>
+                            <input type="text" name="reason" id="manualCreditReason"
+                                   class="form-control form-control-sm" required
+                                   minlength="5" maxlength="500"
+                                   value="{{ old('reason') }}"
+                                   placeholder="Why are you adding these funds?">
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-primary w-100">Add funds</button>
+                        </div>
+                    </div>
+                    <p class="small text-muted mb-0 mt-2">The internal reason stays on the admin ledger. The note to user is what they see on their wallet history and in-app notice.</p>
+                </form>
+            @else
+                <p class="text-muted mb-0">This user has no wallet to credit.</p>
+            @endif
+        </div>
+    </div>
+
     <div class="row g-3">
         <div class="col-lg-6">
             <div class="card border-0 shadow-sm mb-3">
@@ -248,3 +336,71 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+(function () {
+    var form = document.getElementById('adminManualCreditForm');
+    if (!form) return;
+
+    var walletSelect = document.getElementById('manualCreditWallet');
+    if (walletSelect) {
+        walletSelect.addEventListener('change', function () {
+            var option = walletSelect.options[walletSelect.selectedIndex];
+            var action = option && option.getAttribute('data-action');
+            if (action) {
+                form.setAttribute('action', action);
+            }
+        });
+        walletSelect.dispatchEvent(new Event('change'));
+    }
+
+    form.addEventListener('submit', function (e) {
+        if (form.dataset.slbAllowSubmit === '1') {
+            delete form.dataset.slbAllowSubmit;
+            return;
+        }
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        var amountInput = document.getElementById('manualCreditAmount');
+        var raw = amountInput ? String(amountInput.value || '').trim() : '';
+        var amount = parseFloat(raw);
+        if (!isFinite(amount) || amount <= 0) {
+            if (typeof window.slbAlert === 'function') {
+                window.slbAlert({ icon: 'warning', title: 'Enter an amount greater than zero.' });
+            } else {
+                window.alert('Enter an amount greater than zero.');
+            }
+            return;
+        }
+
+        var formatted = amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        var name = form.getAttribute('data-user-name') || 'this user';
+        var email = form.getAttribute('data-user-email') || '';
+        var who = email ? (name + ' (' + email + ')') : name;
+        var text = 'Add €' + formatted + ' to ' + who + '?';
+
+        var confirmFn = typeof window.slbConfirm === 'function'
+            ? window.slbConfirm
+            : function (opts) { return Promise.resolve(window.confirm((opts && opts.text) || text)); };
+
+        confirmFn({
+            title: 'Add funds manually?',
+            text: text,
+            confirmText: 'Add funds',
+            icon: 'question'
+        }).then(function (ok) {
+            if (!ok) return;
+            form.dataset.slbAllowSubmit = '1';
+            if (typeof form.requestSubmit === 'function') {
+                form.requestSubmit();
+            } else {
+                form.submit();
+            }
+        });
+    });
+})();
+</script>
+@endpush
