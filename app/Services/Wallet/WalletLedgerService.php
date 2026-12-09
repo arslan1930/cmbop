@@ -207,6 +207,24 @@ class WalletLedgerService
         ]);
     }
 
+    /**
+     * Admin-only cash credit. Description is the user-facing note (or fallback);
+     * the internal reason belongs in meta.reason.
+     */
+    public function recordManualCredit(
+        Wallet $wallet,
+        float $amount,
+        string $description,
+        string $reference,
+        array $meta = []
+    ): ?WalletTransaction {
+        return $this->record($wallet, WalletTransaction::TYPE_MANUAL_CREDIT, 'credit', $amount, [
+            'description' => $description,
+            'reference' => $reference,
+            'meta' => $meta,
+        ]);
+    }
+
     public function syncWithdrawalStatus(Withdrawal $withdrawal): void
     {
         if (! Schema::hasTable('wallet_transactions') || ! Schema::hasColumn('wallet_transactions', 'status')) {
