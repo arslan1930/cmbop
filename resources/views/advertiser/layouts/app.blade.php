@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    @include('partials.google-tag')
     <meta charset="UTF-8">
     @php
         $advertiserPageTitle = trim((string) $__env->yieldContent('title', 'Advertiser Dashboard'));
