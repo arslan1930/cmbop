@@ -84,10 +84,13 @@ return [
     ],
 
     /*
-    | Google tag (GTM) on public and logged-in user pages. Production only.
+    | Google tag (GTM) on public and logged-in user pages. Default on; the
+    | Blade partial still skips PHPUnit and localhost / *.test / *.local.
+    | Set GOOGLE_TAG_ENABLED=false to kill it without a deploy.
     */
     'google_tag' => [
         'id' => trim((string) env('GOOGLE_TAG_ID', 'GTM-TBJXL8BH')),
+        'enabled' => filter_var(env('GOOGLE_TAG_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'trustpilot' => [
