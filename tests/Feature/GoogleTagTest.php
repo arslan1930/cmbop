@@ -22,26 +22,34 @@ class GoogleTagTest extends TestCase
         );
     }
 
-    private function useNonTestingEnv(): void
+    /**
+     * Live Hostinger uses APP_ENV=local. Tests stay in PHPUnit, so force the
+     * tag on via config and hit the public host (not localhost).
+     */
+    private function pretendLiveLocalHost(): void
     {
-        $this->app['env'] = 'staging';
-        config(['app.env' => 'staging']);
+        $this->app['env'] = 'local';
+        config([
+            'app.env' => 'local',
+            'services.google_tag.enabled' => true,
+            'services.google_tag.force' => true,
+        ]);
     }
 
     public function test_homepage_includes_google_tag_once_right_after_head(): void
     {
-        $this->useNonTestingEnv();
+        $this->pretendLiveLocalHost();
 
-        $html = $this->get('/')->assertOk()->getContent();
+        $html = $this->get('https://seolinkbuildings.com/')->assertOk()->getContent();
 
         $this->assertGoogleTagOnceRightAfterHead($html);
     }
 
     public function test_pricing_page_includes_google_tag_once_right_after_head(): void
     {
-        $this->useNonTestingEnv();
+        $this->pretendLiveLocalHost();
 
-        $html = $this->get('/pricing')->assertOk()->getContent();
+        $html = $this->get('https://seolinkbuildings.com/pricing')->assertOk()->getContent();
 
         $this->assertGoogleTagOnceRightAfterHead($html);
     }
@@ -57,10 +65,10 @@ class GoogleTagTest extends TestCase
         ]);
         $admin->roles()->attach($role->id);
 
-        $this->useNonTestingEnv();
+        $this->pretendLiveLocalHost();
 
         $html = $this->actingAs($admin)
-            ->get(route('admin.dashboard'))
+            ->get('https://seolinkbuildings.com'.route('admin.dashboard', absolute: false))
             ->assertOk()
             ->getContent();
 

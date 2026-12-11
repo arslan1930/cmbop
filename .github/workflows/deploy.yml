@@ -168,10 +168,12 @@ jobs:
           echo "Clearing Laravel caches..."
 
           "$PHP" artisan optimize:clear
+          "$PHP" artisan view:clear
 
           echo "Rebuilding Laravel caches..."
 
           "$PHP" artisan optimize
+          "$PHP" artisan view:cache
 
           echo "Publishing curated blog posts and images..."
 
