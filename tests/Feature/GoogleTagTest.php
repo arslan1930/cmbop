@@ -22,31 +22,31 @@ class GoogleTagTest extends TestCase
         );
     }
 
-    private function useProductionEnv(): void
+    private function useNonTestingEnv(): void
     {
-        $this->app['env'] = 'production';
-        config(['app.env' => 'production']);
+        $this->app['env'] = 'staging';
+        config(['app.env' => 'staging']);
     }
 
-    public function test_production_homepage_includes_google_tag_once_right_after_head(): void
+    public function test_homepage_includes_google_tag_once_right_after_head(): void
     {
-        $this->useProductionEnv();
+        $this->useNonTestingEnv();
 
         $html = $this->get('/')->assertOk()->getContent();
 
         $this->assertGoogleTagOnceRightAfterHead($html);
     }
 
-    public function test_production_pricing_page_includes_google_tag_once_right_after_head(): void
+    public function test_pricing_page_includes_google_tag_once_right_after_head(): void
     {
-        $this->useProductionEnv();
+        $this->useNonTestingEnv();
 
         $html = $this->get('/pricing')->assertOk()->getContent();
 
         $this->assertGoogleTagOnceRightAfterHead($html);
     }
 
-    public function test_production_admin_page_does_not_include_google_tag(): void
+    public function test_admin_page_does_not_include_google_tag(): void
     {
         $this->seed(RolesTableSeeder::class);
 
@@ -57,7 +57,7 @@ class GoogleTagTest extends TestCase
         ]);
         $admin->roles()->attach($role->id);
 
-        $this->useProductionEnv();
+        $this->useNonTestingEnv();
 
         $html = $this->actingAs($admin)
             ->get(route('admin.dashboard'))
@@ -82,9 +82,10 @@ class GoogleTagTest extends TestCase
         $this->assertMatchesRegularExpression('/frame-src[^;]*https:\/\/www\.googletagmanager\.com/', $csp);
     }
 
-    public function test_non_production_pages_do_not_include_google_tag(): void
+    public function test_testing_env_does_not_include_google_tag(): void
     {
-        $this->assertFalse(app()->environment('production'));
+        $this->assertTrue(app()->environment('testing'));
+        $this->assertTrue(app()->runningUnitTests());
 
         $html = $this->get('/')->assertOk()->getContent();
 

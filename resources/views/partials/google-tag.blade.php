@@ -1,4 +1,4 @@
-@if (app()->environment('production'))
+@if (! app()->environment(['local', 'testing']) && ! app()->runningUnitTests())
 @php
     $googleTagId = config('services.google_tag.id', 'GTM-TBJXL8BH');
 @endphp
