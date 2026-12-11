@@ -83,6 +83,13 @@ return [
             ?: rtrim((string) env('APP_URL', 'http://localhost'), '/').'/publisher/sites/google/callback')),
     ],
 
+    /*
+    | Google tag (GTM) on public and logged-in user pages. Production only.
+    */
+    'google_tag' => [
+        'id' => trim((string) env('GOOGLE_TAG_ID', 'GTM-TBJXL8BH')),
+    ],
+
     'trustpilot' => [
         // Public profile: what visitors read. Used for the footer trust link.
         'review_url' => env('TRUSTPILOT_REVIEW_URL', 'https://www.trustpilot.com/review/seolinkbuildings.com'),
