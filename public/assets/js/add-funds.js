@@ -382,11 +382,12 @@ document.addEventListener('DOMContentLoaded', function() {
     const proceedBtn = document.getElementById('proceedBtn');
     let proceedBusy = false;
     const depositFeeNote = document.getElementById('depositFeeNote');
+    const senderBankFeeNote = document.getElementById('senderBankFeeNote');
     const depositFeeNotes = {
         card: 'No extra deposit fee — we cover card processing. Instant — credited after the payment confirms.',
         paypal: 'No extra deposit fee — we cover PayPal processing. Instant — credited after PayPal confirms.',
-        bank: 'Your bank may charge transfer fees. SEPA usually 0–2 business days after you send; wallet credits after we confirm.',
-        wise: 'Wise shows its own transfer fee in the Wise app. Wallet credits after we confirm the transfer.',
+        bank: "Please cover all bank and intermediary fees: for SWIFT transfers, select the 'OUR' charge option and pay in EUR. Your wallet is credited with the net amount we receive. SEPA usually takes 0–2 business days; we credit after we confirm.",
+        wise: 'Wise shows its fee in the Wise app — please pay it on your side so the full amount reaches us. Wallet credits after we confirm the transfer.',
         crypto: 'Network fees are yours. Credits after network confirmation and our review.',
     };
 
@@ -460,14 +461,18 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function syncFeeNote() {
-        if (!depositFeeNote) return;
-        const note = selectedMethod ? depositFeeNotes[selectedMethod] : '';
-        if (note) {
-            depositFeeNote.textContent = note;
-            depositFeeNote.style.display = '';
-        } else {
-            depositFeeNote.textContent = '';
-            depositFeeNote.style.display = 'none';
+        if (depositFeeNote) {
+            const note = selectedMethod ? depositFeeNotes[selectedMethod] : '';
+            if (note) {
+                depositFeeNote.textContent = note;
+                depositFeeNote.style.display = '';
+            } else {
+                depositFeeNote.textContent = '';
+                depositFeeNote.style.display = 'none';
+            }
+        }
+        if (senderBankFeeNote) {
+            senderBankFeeNote.hidden = selectedMethod !== 'bank' && selectedMethod !== 'wise';
         }
     }
 

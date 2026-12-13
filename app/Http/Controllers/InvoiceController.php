@@ -246,6 +246,7 @@ class InvoiceController extends Controller
                     $user
                 )
             );
+            $lines[] = 'Please note: bank, intermediary and currency-conversion fees are paid by the sender. For SWIFT transfers, select the \'OUR\' charge option and pay in EUR. Your wallet is credited with the net amount we receive.';
         }
 
         if ($method === 'crypto') {

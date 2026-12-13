@@ -817,6 +817,7 @@ return [
     'section6_list1_2' => 'Todos los pagos se procesan de forma segura a través de proveedores terceros',
     'section6_list1_3' => 'Nos reservamos el derecho de modificar los precios con aviso previo',
     'section6_list1_4' => 'Los reembolsos siguen nuestra Política de reembolsos, si procede',
+    'section6_list1_5' => 'Todas las comisiones bancarias, de intermediarios y de conversión de divisas en las recargas de cartera por transferencia bancaria y Wise las paga el remitente. En transferencias SWIFT, seleccione la opción de gastos «OUR» y pague en EUR. Su cartera se abona con el importe neto que recibimos.',
 
     'section_pack_pricing_title' => 'Precios por volumen y packs',
     'section_pack_pricing_intro' => 'Las siguientes reglas se aplican a los descuentos por volumen y packs en las colocaciones del marketplace:',

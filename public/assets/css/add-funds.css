@@ -1,5 +1,18 @@
 /* Extracted from advertiser/add-funds.blade.php */
 
+.af-sender-fee-note {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #d9e7e8;
+    background: #f8fbfb;
+    color: #1a585e;
+    font-size: 13px;
+    line-height: 1.45;
+}
+.af-sender-fee-note[hidden] {
+    display: none !important;
+}
+
 .wallet-kpi {
     display: flex; align-items: flex-start; gap: 14px; width: 100%;
     padding: 16px 18px; border: 1px solid #e5eef0; border-radius: 12px;

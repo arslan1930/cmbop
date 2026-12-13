@@ -215,9 +215,9 @@ class AddFundsPageUxTest extends TestCase
     {
         $js = (string) file_get_contents(public_path('assets/js/add-funds.js'));
 
-        $this->assertStringContainsString('Your bank may charge transfer fees', $js);
-        $this->assertStringContainsString('SEPA usually 0–2 business days', $js);
-        $this->assertStringContainsString('Wise shows its own transfer fee in the Wise app', $js);
+        $this->assertStringContainsString('Please cover all bank and intermediary fees', $js);
+        $this->assertStringContainsString('SEPA usually takes 0–2 business days', $js);
+        $this->assertStringContainsString('Wise shows its fee in the Wise app', $js);
         $this->assertStringContainsString('Network fees are yours', $js);
         $this->assertStringContainsString('No extra deposit fee — we cover PayPal processing', $js);
         $this->assertStringNotContainsString('wise: \'SEPA usually 0–2 business days', $js);

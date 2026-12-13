@@ -354,6 +354,9 @@
                         </div>
 
                         <div id="depositFeeNote" class="small text-muted mt-2" style="display: none;" aria-live="polite"></div>
+                        <div id="senderBankFeeNote" class="af-sender-fee-note small mt-2" hidden>
+                            All bank, intermediary and currency-conversion fees are paid by the sender. For SWIFT transfers please select the 'OUR' charge option and pay in EUR. Your wallet is credited with the net amount we receive.
+                        </div>
 
                         <div id="paymentError" style="display: none; margin-top: 12px; font-size: 14px; color: #dc2626;">
                             Please select a payment method

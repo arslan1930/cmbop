@@ -809,6 +809,7 @@ return [
     'section6_list1_2' => 'All payments are processed securely through third-party providers',
     'section6_list1_3' => 'We reserve the right to modify prices with notice',
     'section6_list1_4' => 'Refunds follow our Refund Policy if applicable',
+    'section6_list1_5' => 'All bank, intermediary and currency-conversion fees on bank and Wise wallet top-ups are paid by the sender. For SWIFT transfers, please select the \'OUR\' charge option and pay in EUR. Your wallet is credited with the net amount we receive.',
 
     'section_pack_pricing_title' => 'Volume and pack pricing',
     'section_pack_pricing_intro' => 'The following rules apply to volume and pack discounts on marketplace placements:',

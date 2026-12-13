@@ -468,6 +468,7 @@ return [
     'section6_list1_2' => 'Tous les paiements sont traités de manière sécurisée par des fournisseurs tiers',
     'section6_list1_3' => 'Nous nous réservons le droit de modifier les prix avec préavis',
     'section6_list1_4' => 'Les remboursements suivent notre politique de remboursement, le cas échéant',
+    'section6_list1_5' => 'Tous les frais bancaires, d’intermédiaires et de conversion de devises sur les recharges de portefeuille par virement bancaire et Wise sont à la charge de l’expéditeur. Pour les virements SWIFT, veuillez sélectionner l’option de frais « OUR » et payer en EUR. Votre portefeuille est crédité du montant net que nous recevons.',
 
     'section_pack_pricing_title' => 'Tarifs volume et packs',
     'section_pack_pricing_intro' => 'Les règles suivantes s’appliquent aux remises volume et packs sur les placements marketplace :',

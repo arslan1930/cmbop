@@ -468,6 +468,7 @@ return [
     'section6_list1_2' => 'Alle betalingen worden veilig verwerkt via externe providers',
     'section6_list1_3' => 'We behouden ons het recht voor om prijzen met kennisgeving te wijzigen',
     'section6_list1_4' => 'Restituties volgen ons restitutiebeleid indien van toepassing',
+    'section6_list1_5' => 'Alle bank-, intermediairs- en valutawisselkosten bij wallet-opwaarderingen via bankoverschrijving en Wise zijn voor rekening van de verzender. Voor SWIFT-overschrijvingen kiest u de kostenoptie „OUR” en betaalt u in EUR. Uw wallet wordt gecrediteerd met het nettobedrag dat wij ontvangen.',
 
     'section_pack_pricing_title' => 'Volume- en pakketprijzen',
     'section_pack_pricing_intro' => 'De volgende regels gelden voor volume- en pakketkortingen op marketplace-plaatsingen:',
