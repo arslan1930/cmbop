@@ -69,6 +69,12 @@
         </form>
     @endif
 
+    @include('admin.sites.partials.verified-traffic', [
+        'site' => $site,
+        'formSuffix' => $isMarketingEditor ? 'metrics' : 'full',
+        'vtFormShell' => true,
+    ])
+
     <div class="card border-0 shadow-sm">
         <div class="card-body">
             @if($isMarketingEditor)
@@ -171,7 +177,7 @@
                         </div>
                     </div>
                 @else
-                <form method="POST" action="{{ staff_route('sites.update', $site->id, false) }}" enctype="multipart/form-data" class="admin-deposits-filters" data-admin-filter-live="1">
+                <form id="staff-site-edit-form" method="POST" action="{{ staff_route('sites.update', $site->id, false) }}" enctype="multipart/form-data" class="admin-deposits-filters" data-admin-filter-live="1">
                     @csrf
                     @method('PUT')
 
@@ -252,7 +258,7 @@
                                    value="{{ old_text('traffic', $site->traffic) }}">
                             @error('traffic')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
-                        @include('admin.sites.partials.verified-traffic', ['site' => $site, 'formSuffix' => 'metrics'])
+                        @include('admin.sites.partials.verified-traffic', ['site' => $site, 'formSuffix' => 'metrics', 'vtFormShell' => false])
                         <div class="col-12">
                             @include('partials.site-description-editor', [
                                 'value' => old_text('description', $site->description),
@@ -401,7 +407,7 @@
                         Save the advertiser brief, then use Activate. Save does not change status.
                     </div>
                 @endif
-                <form method="POST" action="{{ staff_route('sites.update', $site->id, false) }}" enctype="multipart/form-data" class="admin-deposits-filters" data-admin-filter-live="1">
+                <form id="staff-site-edit-form" method="POST" action="{{ staff_route('sites.update', $site->id, false) }}" enctype="multipart/form-data" class="admin-deposits-filters" data-admin-filter-live="1">
                     @csrf
                     @method('PUT')
 
@@ -433,7 +439,7 @@
                                    step="1" inputmode="numeric" placeholder="e.g. 1500000"
                                    value="{{ old_text('traffic', $site->traffic) }}">
                         </div>
-                        @include('admin.sites.partials.verified-traffic', ['site' => $site, 'formSuffix' => 'full'])
+                        @include('admin.sites.partials.verified-traffic', ['site' => $site, 'formSuffix' => 'full', 'vtFormShell' => false])
                         <div class="col-12">
                             @include('partials.site-description-editor', [
                                 'value' => old_text('description', $site->description),
