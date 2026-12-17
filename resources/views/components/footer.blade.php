@@ -205,6 +205,11 @@
   <img src="https://postyourstartup.com/api/badge/seolinkbuildings?theme=light" alt="Featured on PostYourStartup" width="212" height="55" />
 </a>
                 </div>
+                <div class="slb-footer-toolscafe d-inline-flex align-items-center justify-content-center">
+<a href="https://tools.cafe" target="_blank" rel="noopener">
+  <img src="https://tools.cafe/b/light.svg" alt="Featured on tools.cafe" width="256" height="80" />
+</a>
+                </div>
                 @include('partials.payment-trust', ['compact' => true])
             </div>
         </div>
@@ -268,8 +273,27 @@
             max-height: 32px;
             object-fit: contain;
         }
+        .slb-footer-toolscafe {
+            max-width: 100%;
+            line-height: 0;
+            flex: 0 0 auto;
+            align-self: flex-end;
+        }
+        .slb-footer-toolscafe a {
+            display: inline-flex;
+            align-items: center;
+            line-height: 0;
+        }
+        .slb-footer-toolscafe img {
+            display: block;
+            width: auto;
+            height: 32px !important;
+            max-height: 32px;
+            object-fit: contain;
+        }
         @media (max-width: 991.98px) {
-            .slb-footer-postyourstartup {
+            .slb-footer-postyourstartup,
+            .slb-footer-toolscafe {
                 width: 100%;
                 justify-content: center;
                 align-self: center;
