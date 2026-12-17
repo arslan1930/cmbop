@@ -456,6 +456,14 @@
             </div>
             
             
+            @if(($invoiceType ?? '') === 'deposit'
+                && in_array(($paymentMethod ?? ''), ['bank', 'wise'], true)
+                && (isset($deposit) ? $deposit->isPending() : ($status ?? '') === 'pending'))
+                <p class="small" style="margin: 16px 0 0; color: #4b5563; font-size: 13px; line-height: 1.5;">
+                    Please note: bank, intermediary and currency-conversion fees are paid by the sender. For SWIFT transfers, select the 'OUR' charge option and pay in EUR. Your wallet is credited with the net amount we receive.
+                </p>
+            @endif
+
             <div class="footer">
                 <p>Thank you for your business!</p>
                 <p>For any questions regarding this invoice, please contact support@seolinkbuildings.com</p>

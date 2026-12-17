@@ -91,6 +91,7 @@
     @if($showCopy ?? true)
         <button type="button" class="copy-btn mt-1" data-target="bankBic">Copy Swift/BIC</button>
     @endif
+    <p class="small text-muted mb-0 mt-1">Sending by SWIFT? Please choose 'OUR' so all fees are paid by the sender, and send in EUR.</p>
 </div>
 @endif
 @if($showExtended)

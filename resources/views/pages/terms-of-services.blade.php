@@ -118,6 +118,7 @@
             <li>{{ __('messages.section6_list1_2') }}</li>
             <li>{{ __('messages.section6_list1_3') }}</li>
             <li>{{ __('messages.section6_list1_4') }}</li>
+            <li>{{ __('messages.section6_list1_5') }}</li>
         </ul>
     </div>
 

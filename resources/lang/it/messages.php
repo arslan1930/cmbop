@@ -817,6 +817,7 @@ return [
     'section6_list1_2' => 'Tutti i pagamenti sono elaborati in modo sicuro tramite fornitori terzi',
     'section6_list1_3' => 'Ci riserviamo il diritto di modificare i prezzi con preavviso',
     'section6_list1_4' => 'I rimborsi seguono la nostra Politica di rimborso, se applicabile',
+    'section6_list1_5' => 'Tutte le commissioni bancarie, di intermediari e di conversione valutaria sui ricarichi del portafoglio tramite bonifico e Wise sono a carico del mittente. Per i bonifici SWIFT, seleziona l’opzione spese «OUR» e paga in EUR. Il portafoglio viene accreditato dell’importo netto che riceviamo.',
 
     'section_pack_pricing_title' => 'Prezzi volume e pack',
     'section_pack_pricing_intro' => 'Le seguenti regole si applicano agli sconti volume e pack sulle collocazioni del marketplace:',

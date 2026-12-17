@@ -468,6 +468,7 @@ return [
     'section6_list1_2' => 'Alle Zahlungen werden sicher über Drittanbieter abgewickelt',
     'section6_list1_3' => 'Wir behalten uns das Recht vor, Preise mit Ankündigung zu ändern',
     'section6_list1_4' => 'Rückerstattungen folgen unserer Rückerstattungsrichtlinie, falls zutreffend',
+    'section6_list1_5' => 'Sämtliche Bank-, Zwischenbanken- und Währungsumrechnungsgebühren bei Wallet-Aufladungen per Banküberweisung und Wise zahlt der Absender. Bei SWIFT-Überweisungen wählen Sie bitte die Gebührenoption „OUR“ und zahlen Sie in EUR. Ihr Wallet wird mit dem Nettobetrag gutgeschrieben, den wir erhalten.',
 
     'section_pack_pricing_title' => 'Mengen- und Paketpreise',
     'section_pack_pricing_intro' => 'Für Mengen- und Paketrabatte auf Marketplace-Platzierungen gelten die folgenden Regeln:',

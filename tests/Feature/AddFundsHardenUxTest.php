@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\InvoiceController;
 use App\Models\DepositRequest;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\DepositPaymentConfig;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use ReflectionMethod;
 use Tests\TestCase;
 
 class AddFundsHardenUxTest extends TestCase
@@ -143,6 +145,11 @@ class AddFundsHardenUxTest extends TestCase
         $this->assertStringContainsString('assets/css/add-funds.css', $html);
         $this->assertStringContainsString('AddFundsBoot', $html);
         $this->assertStringContainsString('depositFeeNote', $html);
+        $this->assertStringContainsString('senderBankFeeNote', $html);
+        $this->assertStringContainsString('All bank, intermediary and currency-conversion fees are paid by the sender.', $html);
+        $this->assertStringContainsString("For SWIFT transfers please select the 'OUR' charge option and pay in EUR.", $html);
+        $this->assertStringContainsString('Your wallet is credited with the net amount we receive.', $html);
+        $this->assertStringContainsString("Sending by SWIFT? Please choose 'OUR' so all fees are paid by the sender, and send in EUR.", $html);
         $this->assertStringNotContainsString('api.qrserver.com', $html);
         $this->assertStringNotContainsString('#9333ea', $html);
         $this->assertStringNotContainsString('PayPal Coming Soon', $html);
@@ -150,7 +157,11 @@ class AddFundsHardenUxTest extends TestCase
         $js = file_get_contents(public_path('assets/js/add-funds.js'));
         $this->assertIsString($js);
         $this->assertStringContainsString('No extra deposit fee', $js);
-        $this->assertStringContainsString('SEPA usually 0–2 business days', $js);
+        $this->assertStringContainsString('No extra deposit fee — we cover card processing. Instant — credited after the payment confirms.', $js);
+        $this->assertStringContainsString('No extra deposit fee — we cover PayPal processing. Instant — credited after PayPal confirms.', $js);
+        $this->assertStringContainsString("Please cover all bank and intermediary fees: for SWIFT transfers, select the 'OUR' charge option and pay in EUR.", $js);
+        $this->assertStringContainsString('SEPA usually takes 0–2 business days', $js);
+        $this->assertStringContainsString('Wise shows its fee in the Wise app — please pay it on your side so the full amount reaches us.', $js);
         $this->assertStringContainsString('function syncWiseQr', $js);
         $this->assertStringContainsString('wiseQrEndpoint', $js);
         $this->assertStringContainsString('if (!invoiceLocked)', $js);
@@ -175,5 +186,90 @@ class AddFundsHardenUxTest extends TestCase
         $this->assertCount(1, $networks);
         $this->assertSame('usdt_trc20', $networks[0]['key']);
         $this->assertTrue(DepositPaymentConfig::cryptoEnabled());
+    }
+
+    public function test_terms_payment_section_states_sender_pays_bank_and_wise_fees(): void
+    {
+        $html = $this->get(route('terms-of-services'))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString(
+            'All bank, intermediary and currency-conversion fees on bank and Wise wallet top-ups are paid by the sender.',
+            $html
+        );
+        $decoded = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $this->assertStringContainsString("select the 'OUR' charge option and pay in EUR", $decoded);
+        $this->assertStringContainsString('Your wallet is credited with the net amount we receive.', $html);
+        $this->assertStringNotContainsString('messages.section6_list1_5', $html);
+    }
+
+    public function test_pending_bank_invoice_includes_sender_fee_note(): void
+    {
+        $user = $this->advertiser();
+        $deposit = DepositRequest::create([
+            'user_id' => $user->id,
+            'reference_code' => 'FEE001',
+            'amount' => 60,
+            'payment_method' => 'bank',
+            'status' => 'pending',
+        ]);
+
+        $html = $this->actingAs($user)
+            ->get(route('advertiser.invoice', $deposit->reference_code))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString(
+            'Please note: bank, intermediary and currency-conversion fees are paid by the sender.',
+            $html
+        );
+        $this->assertStringContainsString("select the 'OUR' charge option and pay in EUR", $html);
+        $this->assertStringContainsString('Your wallet is credited with the net amount we receive.', $html);
+
+        $controller = app(InvoiceController::class);
+        $method = new ReflectionMethod($controller, 'pendingDepositNote');
+        $note = (string) $method->invoke($controller, $deposit, $user);
+        $this->assertStringContainsString(
+            'Please note: bank, intermediary and currency-conversion fees are paid by the sender.',
+            $note
+        );
+        $this->assertStringContainsString("select the 'OUR' charge option and pay in EUR", $note);
+    }
+
+    public function test_pending_wise_invoice_includes_sender_fee_note_and_card_does_not(): void
+    {
+        $user = $this->advertiser();
+        $wise = DepositRequest::create([
+            'user_id' => $user->id,
+            'reference_code' => 'FEE002',
+            'amount' => 70,
+            'payment_method' => 'wise',
+            'status' => 'pending',
+        ]);
+        $card = DepositRequest::create([
+            'user_id' => $user->id,
+            'reference_code' => 'FEE003',
+            'amount' => 80,
+            'payment_method' => 'card',
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('advertiser.invoice', $wise->reference_code))
+            ->assertOk()
+            ->assertSee('Please note: bank, intermediary and currency-conversion fees are paid by the sender.', false);
+
+        $this->actingAs($user)
+            ->get(route('advertiser.invoice', $card->reference_code))
+            ->assertOk()
+            ->assertDontSee('Please note: bank, intermediary and currency-conversion fees are paid by the sender.', false);
+
+        $controller = app(InvoiceController::class);
+        $method = new ReflectionMethod($controller, 'pendingDepositNote');
+        $wiseNote = (string) $method->invoke($controller, $wise, $user);
+        $cardNote = (string) $method->invoke($controller, $card, $user);
+        $this->assertStringContainsString('Please note: bank, intermediary and currency-conversion fees are paid by the sender.', $wiseNote);
+        $this->assertStringNotContainsString('Please note: bank, intermediary and currency-conversion fees are paid by the sender.', $cardNote);
     }
 }
